@@ -1,8 +1,8 @@
 /* ==========================================================================
    MaterialAnan · Homepage Interactive Logic (Material Design 3)
-   Handles typewriter hero, 4-tab flagship showcase, 6-dimension live report
-   preview deck, 8 flagship company hubs, M3 Divider Specs & Token Studio,
-   newsletter form, M3 Snackbar, and full bilingual ZH/EN + theme sync.
+   Complete ZH/EN bilingual support across Hero, 4-Tab Showcase, 6-Dimension
+   Live Report Deck, 8 Flagship Company Hubs, M3 Divider Specs Studio,
+   Newsletter, Snackbar & Theme Sync.
    ========================================================================== */
 (function () {
   function safeGet(key, fallback) {
@@ -10,6 +10,13 @@
   }
   function safeSet(key, value) {
     try { window.localStorage.setItem(key, value); } catch (e) {}
+  }
+
+  function t(val, isEn) {
+    if (val && typeof val === 'object' && ('zh' in val || 'en' in val)) {
+      return isEn ? (val.en || val.zh) : (val.zh || val.en);
+    }
+    return val || '';
   }
 
   const SHOWCASE = {
@@ -20,29 +27,61 @@
       pillTitle: { zh: 'Alphabet & Google 全线 12 款核心产品商业中枢', en: 'Alphabet & Google 12 Flagship Products Hub' },
       pillSub: { zh: 'Search · YouTube · Ads · Cloud · Gemini · Waymo 一站式交互研报', en: 'Search · YouTube · Ads · Cloud · Gemini · Waymo Interactive Hub' },
       ctaLabel: { zh: '阅读研报 · GOOGL', en: 'Open Report · GOOGL' },
-      profile: { av: 'GG', avBg: '#0b57d0', name: 'Google 12 大产品中枢', sub: 'Alphabet Inc. · GOOGL' },
+      profile: {
+        av: 'GG',
+        avBg: '#0b57d0',
+        name: { zh: 'Google 12 大产品中枢', en: 'Google 12 Products Hub' },
+        sub: 'Alphabet Inc. · GOOGL'
+      },
       metrics: [
-        { label: 'Q3 搜索营收', val: '$63.35B (+12%)' },
-        { label: '传统搜索份额', val: '91.05%' },
-        { label: 'AI Overviews', val: '2.5B+ 月活' }
+        { label: { zh: 'Q3 搜索营收', en: 'Q3 Search Revenue' }, val: { zh: '$63.35B (+12%)', en: '$63.35B (+12%)' } },
+        { label: { zh: '传统搜索份额', en: 'Search Share' }, val: { zh: '91.05%', en: '91.05%' } },
+        { label: { zh: 'AI Overviews', en: 'AI Overviews MAU' }, val: { zh: '2.5B+ 月活', en: '2.5B+ MAU' } }
       ],
       actionAdd: { zh: '打开 12 款产品中枢', en: 'Open 12 Products Hub' },
       actionLib: { zh: '查看谷歌全集 (10 篇)', en: 'All Google Reports (10)' },
-      progress: { code: 'HUB', title: 'Google_12_Products_Hub.html', pctLabel: '12/12', pct: 86, sub: '年化 $2,534B 搜索现金牛 · 85.4% 交易意图垄断份额' },
+      progress: {
+        code: 'HUB',
+        title: 'Google_12_Products_Hub.html',
+        pctLabel: '12/12',
+        pct: 86,
+        sub: {
+          zh: '年化 $2,534B 搜索现金牛 · 85.4% 交易意图垄断份额',
+          en: '$253B+ annualized Search cash engine · 85.4% commercial query share'
+        }
+      },
       list: {
-        title: 'Google 12 款核心产品矩阵',
-        sub: '涵盖搜索、视频、广告、云服务与端侧生态',
+        title: { zh: 'Google 12 款核心产品矩阵', en: 'Google 12 Core Products Matrix' },
+        sub: { zh: '涵盖搜索、视频、广告、云服务与端侧生态', en: 'Spanning Search, Video, Ads, Cloud & Device Ecosystem' },
         rows: [
-          { av: 'SR', avBg: '#d3e3fd', avColor: '#041e49', name: 'Google Search & AI Mode', sub: '单季 $63.35B (+12.0%) · 91.05% 份额', role: '搜索中枢' },
-          { av: 'YT', avBg: '#ffdad6', avColor: '#410002', name: 'YouTube 视频帝国', sub: '年化 $60B+ · 客厅 CTV 绝对第一', role: '视频生态' },
-          { av: 'GC', avBg: '#c4eed0', avColor: '#072711', name: 'Google Cloud & Gemini', sub: '年化 $38.7B+ · 自研 TPU 成本壁垒', role: '算力云' }
+          {
+            av: 'SR', avBg: '#d3e3fd', avColor: '#041e49',
+            name: { zh: 'Google Search & AI Mode', en: 'Google Search & AI Mode' },
+            sub: { zh: '单季 $63.35B (+12.0%) · 91.05% 份额', en: '$63.35B/qtr (+12.0%) · 91.05% share' },
+            role: { zh: '搜索中枢', en: 'Search Core' }
+          },
+          {
+            av: 'YT', avBg: '#ffdad6', avColor: '#410002',
+            name: { zh: 'YouTube 视频帝国', en: 'YouTube Video Empire' },
+            sub: { zh: '年化 $60B+ · 客厅 CTV 绝对第一', en: '$60B+ run rate · #1 Living Room CTV' },
+            role: { zh: '视频生态', en: 'Video' }
+          },
+          {
+            av: 'GC', avBg: '#c4eed0', avColor: '#072711',
+            name: { zh: 'Google Cloud & Gemini', en: 'Google Cloud & Gemini' },
+            sub: { zh: '年化 $38.7B+ · 自研 TPU 成本壁垒', en: '$38.7B+ run rate · Custom TPU moat' },
+            role: { zh: '算力云', en: 'AI Cloud' }
+          }
         ]
       },
       summaryCard: {
-        title: '搜索印钞机的自我革命',
-        sub: 'Query Fan-Out × 实时购物图谱混合引擎',
+        title: { zh: '搜索印钞机的自我革命', en: 'Reinvention of the Search Engine' },
+        sub: { zh: 'Query Fan-Out × 实时购物图谱混合引擎', en: 'Query Fan-Out × Real-Time Shopping Graph Architecture' },
         path: 'reports/drv_google_09.html',
-        tags: ['Search $253B', 'AIO 2.5B', 'YouTube', 'TPU 算力']
+        tags: {
+          zh: ['Search $253B', 'AIO 2.5B', 'YouTube', 'TPU 算力'],
+          en: ['Search $253B', 'AIO 2.5B', 'YouTube', 'TPU Silicon']
+        }
       }
     },
     executive: {
@@ -52,29 +91,61 @@
       pillTitle: { zh: 'SpaceX (SPCX) 20 大核心高管与董事会全景中枢', en: 'SpaceX 20 Senior Executives & Board Hub' },
       pillSub: { zh: 'Musk · Shotwell · Johnsen · Hughes · Edwards 等 20 位领袖深度解构', en: 'Deep dive into Musk, Shotwell, Johnsen & 20 core leaders' },
       ctaLabel: { zh: '阅读研报 · SPCX', en: 'Open Report · SPCX' },
-      profile: { av: 'EM', avBg: '#263141', name: 'Elon Musk · SpaceX', sub: '20 大核心高管与董事会' },
+      profile: {
+        av: 'EM',
+        avBg: '#263141',
+        name: { zh: 'Elon Musk · SpaceX', en: 'Elon Musk · SpaceX' },
+        sub: { zh: '20 大核心高管与董事会', en: '20 Senior Executives & Board' }
+      },
       metrics: [
-        { label: '三栖帝国估值', val: '$1.77T' },
-        { label: '组织团队规模', val: '2.26 万人' },
-        { label: '高管档案覆盖', val: '20 位核心领袖' }
+        { label: { zh: '三栖帝国估值', en: 'Implied Valuation' }, val: { zh: '$1.77T', en: '$1.77T' } },
+        { label: { zh: '组织团队规模', en: 'Team Headcount' }, val: { zh: '2.26 万人', en: '22,600 Staff' } },
+        { label: { zh: '高管档案覆盖', en: 'Executive Coverage' }, val: { zh: '20 位核心领袖', en: '20 Core Leaders' } }
       ],
       actionAdd: { zh: '打开 20 大高管中枢', en: 'Open 20 Execs Hub' },
       actionLib: { zh: '查看 SpaceX 全集 (6 篇)', en: 'All SpaceX Reports (6)' },
-      progress: { code: 'EXEC', title: 'SpaceX_20_Executives_Hub.html', pctLabel: '20/20', pct: 92, sub: '从百万美元火箭赌注到「航天+连接+超级智能」三栖架构' },
+      progress: {
+        code: 'EXEC',
+        title: 'SpaceX_20_Executives_Hub.html',
+        pctLabel: '20/20',
+        pct: 92,
+        sub: {
+          zh: '从百万美元火箭赌注到「航天+连接+超级智能」三栖架构',
+          en: 'From orbital launch bet to Space + Connectivity + AI triad'
+        }
+      },
       list: {
-        title: 'SpaceX 核心高管与董事会图谱',
-        sub: '无中间官僚层级 · 第一性原理与高频执行梯队',
+        title: { zh: 'SpaceX 核心高管与董事会图谱', en: 'SpaceX Executive & Board Power Map' },
+        sub: { zh: '无中间官僚层级 · 第一性原理与高频执行梯队', en: 'Flat engineering org · First-principles execution bench' },
         rows: [
-          { av: 'EM', avBg: '#d7e3f7', avColor: '#0c1d36', name: '埃隆·马斯克 (Elon Musk)', sub: 'CEO & 首席工程师 · 战略与资本统筹', role: '一号位' },
-          { av: 'GS', avBg: '#cee5ff', avColor: '#001d32', name: '格温·肖特韦尔 (Shotwell)', sub: '总裁 & COO · Falcon/Starlink 商业落地', role: '核心二号' },
-          { av: 'BJ', avBg: '#ffdbd0', avColor: '#390c00', name: 'Bret Johnsen & 工程梯队', sub: 'CFO 与星舰/星链/龙飞船一线领袖', role: '高管团队' }
+          {
+            av: 'EM', avBg: '#d7e3f7', avColor: '#0c1d36',
+            name: { zh: '埃隆·马斯克 (Elon Musk)', en: 'Elon Musk' },
+            sub: { zh: 'CEO & 首席工程师 · 战略与资本统筹', en: 'CEO & Chief Engineer · Strategy & Capital' },
+            role: { zh: '一号位', en: 'Founder' }
+          },
+          {
+            av: 'GS', avBg: '#cee5ff', avColor: '#001d32',
+            name: { zh: '格温·肖特韦尔 (Shotwell)', en: 'Gwynne Shotwell' },
+            sub: { zh: '总裁 & COO · Falcon/Starlink 商业落地', en: 'President & COO · Falcon & Starlink ops' },
+            role: { zh: '核心二号', en: 'COO' }
+          },
+          {
+            av: 'BJ', avBg: '#ffdbd0', avColor: '#390c00',
+            name: { zh: 'Bret Johnsen & 工程梯队', en: 'Bret Johnsen & Engineering Bench' },
+            sub: { zh: 'CFO 与星舰/星链/龙飞船一线领袖', en: 'CFO & Starship / Starlink / Dragon leads' },
+            role: { zh: '高管团队', en: 'Exec Team' }
+          }
         ]
       },
       summaryCard: {
-        title: '三栖帝国的权力枢纽',
-        sub: '用高频现金牛反哺极限前沿的组织范式',
+        title: { zh: '三栖帝国的权力枢纽', en: 'Command Hub of the Triad' },
+        sub: { zh: '用高频现金牛反哺极限前沿的组织范式', en: 'Funding frontier engineering with repeatable cash engines' },
         path: 'reports/drv_spcx_06.html',
-        tags: ['Elon Musk', 'Shotwell', '第一性原理', 'Starlink']
+        tags: {
+          zh: ['Elon Musk', 'Shotwell', '第一性原理', 'Starlink'],
+          en: ['Elon Musk', 'Shotwell', 'First Principles', 'Starlink']
+        }
       }
     },
     culture: {
@@ -84,29 +155,61 @@
       pillTitle: { zh: '巴菲特 48 家投资公司全景深度研报中枢', en: 'Warren Buffett 48 Holdings Interactive Hub' },
       pillSub: { zh: '苹果 · 运通 · 谷歌 · 可口可乐 · 日本五大商社 · 喜诗糖果全覆盖', en: 'Apple, AmEx, Coca-Cola, Japanese Trading Houses & See\'s Candies' },
       ctaLabel: { zh: '阅读研报 · BRK', en: 'Open Report · BRK' },
-      profile: { av: 'WB', avBg: '#146c2e', name: '巴菲特 48 家公司中枢', sub: 'Berkshire Hathaway · BRK' },
+      profile: {
+        av: 'WB',
+        avBg: '#146c2e',
+        name: { zh: '巴菲特 48 家公司中枢', en: 'Buffett 48 Holdings Hub' },
+        sub: 'Berkshire Hathaway · BRK'
+      },
       metrics: [
-        { label: '第一重仓苹果', val: '$75.9B (25%)' },
-        { label: '苹果 FY25 营收', val: '$416.2B' },
-        { label: '标的中枢覆盖', val: '48 家经典企业' }
+        { label: { zh: '第一重仓苹果', en: 'Top Holding (AAPL)' }, val: { zh: '$75.9B (25%)', en: '$75.9B (25%)' } },
+        { label: { zh: '苹果 FY25 营收', en: 'Apple FY25 Revenue' }, val: { zh: '$416.2B', en: '$416.2B' } },
+        { label: { zh: '标的中枢覆盖', en: 'Companies Covered' }, val: { zh: '48 家经典企业', en: '48 Iconic Businesses' } }
       ],
       actionAdd: { zh: '打开 48 家公司中枢', en: 'Open 48 Companies Hub' },
       actionLib: { zh: '查看伯克希尔档案', en: 'Berkshire Archive' },
-      progress: { code: '13F', title: 'Buffett_48_Companies_Hub.html', pctLabel: '48/48', pct: 95, sub: '护城河 × 资本配置双维审视 · 内置股东盈余复利推演器' },
+      progress: {
+        code: '13F',
+        title: 'Buffett_48_Companies_Hub.html',
+        pctLabel: '48/48',
+        pct: 95,
+        sub: {
+          zh: '护城河 × 资本配置双维审视 · 内置股东盈余复利推演器',
+          en: 'Moat × Capital allocation ledger with owner-earnings simulator'
+        }
+      },
       list: {
-        title: '巴菲特 48 家核心持仓公司矩阵',
-        sub: '跨越半个世纪的超级消费品、金融与能源复利版图',
+        title: { zh: '巴菲特 48 家核心持仓公司矩阵', en: 'Buffett 48 Core Holdings Matrix' },
+        sub: { zh: '跨越半个世纪的超级消费品、金融与能源复利版图', en: 'Five decades of consumer franchises, financials & energy compounders' },
         rows: [
-          { av: 'AP', avBg: '#e0e3eb', avColor: '#1a1c20', name: '苹果公司 Apple (AAPL)', sub: '$75.90B 持仓 · 史上最大单笔美元盈利', role: '第一重仓' },
-          { av: 'KO', avBg: '#ffdad6', avColor: '#410002', name: '可口可乐 & 美国运通', sub: '超级消费心智垄断与永续特许经营权', role: '永续持有' },
-          { av: 'JP', avBg: '#c4eed0', avColor: '#072711', name: '日本五大商社 & 喜诗糖果', sub: '日元低息融资套利与极高 ROIC 典范', role: '经典战役' }
+          {
+            av: 'AP', avBg: '#e0e3eb', avColor: '#1a1c20',
+            name: { zh: '苹果公司 Apple (AAPL)', en: 'Apple Inc. (AAPL)' },
+            sub: { zh: '$75.90B 持仓 · 史上最大单笔美元盈利', en: '$75.90B stake · Largest single dollar gain' },
+            role: { zh: '第一重仓', en: '#1 Stake' }
+          },
+          {
+            av: 'KO', avBg: '#ffdad6', avColor: '#410002',
+            name: { zh: '可口可乐 & 美国运通', en: 'Coca-Cola & American Express' },
+            sub: { zh: '超级消费心智垄断与永续特许经营权', en: 'Global mindshare & perpetual franchise moats' },
+            role: { zh: '永续持有', en: 'Forever' }
+          },
+          {
+            av: 'JP', avBg: '#c4eed0', avColor: '#072711',
+            name: { zh: '日本五大商社 & 喜诗糖果', en: 'Japan Trading Houses & See\'s' },
+            sub: { zh: '日元低息融资套利与极高 ROIC 典范', en: 'Low-rate yen funding & ultra-high ROIC' },
+            role: { zh: '经典战役', en: 'Classic' }
+          }
         ]
       },
       summaryCard: {
-        title: '护城河 × 资本配置纪律',
-        sub: '时间如何长期奖励具备定价权的好生意',
+        title: { zh: '护城河 × 资本配置纪律', en: 'Moats × Capital Discipline' },
+        sub: { zh: '时间如何长期奖励具备定价权的好生意', en: 'How time rewards durable pricing power and honest capital allocation' },
         path: 'reports/drv_brk_02.html',
-        tags: ['BRK 48家', 'Apple $75.9B', '经济商誉', '回购复利']
+        tags: {
+          zh: ['BRK 48家', 'Apple $75.9B', '经济商誉', '回购复利'],
+          en: ['48 Holdings', 'Apple $75.9B', 'Goodwill', 'Buybacks']
+        }
       }
     },
     framework: {
@@ -116,29 +219,61 @@
       pillTitle: { zh: '乔布斯经典语录 · 第一卷（人生哲学与产品审美）', en: 'Steve Jobs Archive · Vol. 1 (Design & Focus)' },
       pillSub: { zh: '16 条权威原话 · 创造哲学五阶沙盘 · 打造伟大产品 8 项自检清单', en: '16 primary quotes, 5-stage creation model & 8-point checklist' },
       ctaLabel: { zh: '阅读专论 · JOBS', en: 'Open Monograph · JOBS' },
-      profile: { av: 'SJ', avBg: '#44474e', name: '史蒂夫·乔布斯 · 卷一', sub: 'Apple · NeXT · Pixar' },
+      profile: {
+        av: 'SJ',
+        avBg: '#44474e',
+        name: { zh: '史蒂夫·乔布斯 · 卷一', en: 'Steve Jobs · Vol. 01' },
+        sub: 'Apple · NeXT · Pixar'
+      },
       metrics: [
-        { label: '本卷权威原话', val: '16 条典藏原话' },
-        { label: '创造哲学沙盘', val: '5 阶完整闭环' },
-        { label: '伟大产品自检', val: '8 项核查清单' }
+        { label: { zh: '本卷权威原话', en: 'Primary Quotes' }, val: { zh: '16 条典藏原话', en: '16 Verified Quotes' } },
+        { label: { zh: '创造哲学沙盘', en: 'Creation Framework' }, val: { zh: '5 阶完整闭环', en: '5-Stage Loop' } },
+        { label: { zh: '伟大产品自检', en: 'Product Checklist' }, val: { zh: '8 项核查清单', en: '8-Point Audit' } }
       ],
       actionAdd: { zh: '打开乔布斯语录卷一', en: 'Open Jobs Vol. 1' },
       actionLib: { zh: '查看乔布斯全部档案', en: 'All Jobs Archives' },
-      progress: { code: 'VOL', title: 'Steve_Jobs_Quotes_Vol01.html', pctLabel: '16/16', pct: 100, sub: '设计是产品如何运作 · 专注是对一千个好点子说「不」' },
+      progress: {
+        code: 'VOL',
+        title: 'Steve_Jobs_Quotes_Vol01.html',
+        pctLabel: '16/16',
+        pct: 100,
+        sub: {
+          zh: '设计是产品如何运作 · 专注是对一千个好点子说「不」',
+          en: 'Design is how it works · Focus means saying no to a thousand good ideas'
+        }
+      },
       list: {
-        title: '乔布斯创造哲学与核心研究模块',
-        sub: '从内心热爱、审美洁癖到极简交付的底层产品心法',
+        title: { zh: '乔布斯创造哲学与核心研究模块', en: 'Steve Jobs Creation Philosophy Modules' },
+        sub: { zh: '从内心热爱、审美洁癖到极简交付的底层产品心法', en: 'Craftsmanship, radical simplicity, and whole-widget product discipline' },
         rows: [
-          { av: '01', avBg: '#e0e3eb', avColor: '#1a1c20', name: '设计是产品如何运作', sub: '产品审美与四层底层护城河深度对照', role: '产品哲学' },
-          { av: '02', avBg: '#ffdbd0', avColor: '#390c00', name: '专注就是对好点子说「不」', sub: '极简减法艺术与 8 项伟大产品自检清单', role: '专注极简' },
-          { av: '03', avBg: '#d3e3fd', avColor: '#041e49', name: 'Stay Hungry, Stay Foolish', sub: '16 条权威原话精粹与三大认知误区压测', role: '原话典藏' }
+          {
+            av: '01', avBg: '#e0e3eb', avColor: '#1a1c20',
+            name: { zh: '设计是产品如何运作', en: 'Design Is How It Works' },
+            sub: { zh: '产品审美与四层底层护城河深度对照', en: 'Product aesthetics mapped to 4-layer moats' },
+            role: { zh: '产品哲学', en: 'Design' }
+          },
+          {
+            av: '02', avBg: '#ffdbd0', avColor: '#390c00',
+            name: { zh: '专注就是对好点子说「不」', en: 'Focus Means Saying No' },
+            sub: { zh: '极简减法艺术与 8 项伟大产品自检清单', en: 'Art of subtraction & 8-point product audit' },
+            role: { zh: '专注极简', en: 'Focus' }
+          },
+          {
+            av: '03', avBg: '#d3e3fd', avColor: '#041e49',
+            name: { zh: 'Stay Hungry, Stay Foolish', en: 'Stay Hungry, Stay Foolish' },
+            sub: { zh: '16 条权威原话精粹与三大认知误区压测', en: '16 curated quotes & 3 cognitive stress tests' },
+            role: { zh: '原话典藏', en: 'Archive' }
+          }
         ]
       },
       summaryCard: {
-        title: '伟大产品的底层法则',
-        sub: '唯有热爱与极简专注，才能成就伟大作品',
+        title: { zh: '伟大产品的底层法则', en: 'First Principles of Great Products' },
+        sub: { zh: '唯有热爱与极简专注，才能成就伟大作品', en: 'Only deep craft and ruthless focus yield enduring products' },
         path: 'reports/drv_apple_01.html',
-        tags: ['Steve Jobs', '产品设计', '专注减法', '16 条原话']
+        tags: {
+          zh: ['Steve Jobs', '产品设计', '专注减法', '16 条原话'],
+          en: ['Steve Jobs', 'Product Design', 'Subtraction', '16 Quotes']
+        }
       }
     }
   };
@@ -217,6 +352,7 @@
 
   const I18N = {
     zh: {
+      pageTitle: '王安安数据中心 · Anan Research — Material Design 3 价值投资研究档案库',
       annText: '最新全景研报：Alphabet & Google 20 大核心高管深度解构',
       annCta: '立即阅读 →',
       heroTrust: '<strong>王安安数据中心</strong> · Material Design 3 价值投资研究档案库',
@@ -247,9 +383,11 @@
       skinLight: '纯白', skinPaper: '暖纸', skinDark: '暗夜',
       subTitle: '订阅季度研究备忘录', subDesc: '输入邮箱，新研报发布时第一时间同步送达。',
       emailLabel: '电子邮箱地址', subBtn: '免费订阅备忘录',
-      subAlt: '想直接交流或查看作者信息？', copyEmailBtn: '复制主理人联系邮箱'
+      subAlt: '想直接交流或查看作者信息？', copyEmailBtn: '复制主理人联系邮箱',
+      readerClose: '← 返回首页'
     },
     en: {
+      pageTitle: 'Anan Research · Material Design 3 Value Investing Archive',
       annText: 'New Deep-Dive Monograph: Alphabet & Google 20 Senior Executives Breakdown',
       annCta: 'Read now →',
       heroTrust: '<strong>Anan Research</strong> · Material Design 3 Value Investing Archive',
@@ -280,7 +418,8 @@
       skinLight: 'Light', skinPaper: 'Paper', skinDark: 'Dark',
       subTitle: 'Quarterly Research Memos', subDesc: 'Get notified whenever a new company or executive monograph is published.',
       emailLabel: 'Email Address', subBtn: 'Subscribe for Free',
-      subAlt: 'Prefer direct contact or archive access?', copyEmailBtn: 'Copy Author Email'
+      subAlt: 'Prefer direct contact or archive access?', copyEmailBtn: 'Copy Author Email',
+      readerClose: '← Back to Home'
     }
   };
 
@@ -301,7 +440,6 @@
     codeTab: 'divider'
   };
 
-  /* ── M3 Snackbar Helper ── */
   function showSnackbar(msg) {
     const host = document.getElementById('snackbar-host');
     if (!host) return;
@@ -317,7 +455,7 @@
     }, 2800);
   }
 
-  /* ── Typewriter Hero ── */
+  /* ── Rock-Steady Typewriter Hero (Zero Vertical Jump) ── */
   let heroTimer = null;
   function startTypewriter() {
     if (heroTimer) clearTimeout(heroTimer);
@@ -333,7 +471,7 @@
       const word = phrases[pIdx];
       if (!deleting) {
         cIdx++;
-        el.textContent = word.slice(0, cIdx);
+        el.textContent = word.slice(0, cIdx) || '\u200B';
         if (cIdx >= word.length) {
           deleting = true;
           heroTimer = setTimeout(tick, 2200);
@@ -342,7 +480,7 @@
         heroTimer = setTimeout(tick, 95);
       } else {
         cIdx--;
-        el.textContent = word.slice(0, cIdx);
+        el.textContent = word.slice(0, cIdx) || '\u200B';
         if (cIdx <= 0) {
           deleting = false;
           pIdx = (pIdx + 1) % phrases.length;
@@ -355,7 +493,6 @@
     heroTimer = setTimeout(() => { deleting = true; tick(); }, 2200);
   }
 
-  /* ── Sync Catalog Live Counts ── */
   function syncCatalogStats() {
     const cat = window.ANAN_REPORTS_CATALOG;
     if (!cat) return;
@@ -365,7 +502,7 @@
     if (entEl && Array.isArray(cat.entities)) entEl.textContent = cat.entities.length;
   }
 
-  /* ── Render Showcase Bento Stage ── */
+  /* ── Render Showcase Bento Stage (100% Bilingual ZH/EN) ── */
   function renderShowcase(tabKey) {
     state.activeTab = tabKey;
     const d = SHOWCASE[tabKey] || SHOWCASE.company;
@@ -393,17 +530,17 @@
       if (smcD) smcD.textContent = tabMeta.d;
     }
 
+    const tags = isEn ? d.summaryCard.tags.en : d.summaryCard.tags.zh;
     const mount = document.getElementById('showcase-stage-mount');
     if (mount) {
       mount.innerHTML = `
         <div class="md-showcase-grid">
-          <!-- Column 1: M3 Profile & Metrics Card (separated by M3 Dividers) -->
           <div class="md-bento-card">
             <div class="md-bento-profile">
               <span class="md-bento-avatar" style="background:${d.profile.avBg};">${d.profile.av}</span>
               <div style="min-width:0;flex:1;">
-                <div class="md-title-medium">${d.profile.name}</div>
-                <div class="md-body-small font-mono">${d.profile.sub}</div>
+                <div class="md-title-medium">${t(d.profile.name, isEn)}</div>
+                <div class="md-body-small font-mono">${t(d.profile.sub, isEn)}</div>
               </div>
               <span class="md-badge md-badge-primary font-mono">${d.badge}</span>
             </div>
@@ -413,25 +550,24 @@
             <div class="md-bento-metric-list">
               ${d.metrics.map(m => `
                 <div class="md-bento-metric-row">
-                  <span class="md-body-small">${m.label}</span>
-                  <span class="md-label-large font-mono tabular-nums" style="color:var(--md-sys-color-on-surface);">${m.val}</span>
+                  <span class="md-body-small">${t(m.label, isEn)}</span>
+                  <span class="md-label-large font-mono tabular-nums" style="color:var(--md-sys-color-on-surface);">${t(m.val, isEn)}</span>
                 </div>`).join('')}
             </div>
 
             <div style="margin-top:auto;display:flex;flex-direction:column;gap:8px;">
-              <a href="${d.reportUrl}" class="md-btn md-btn-filled md-btn-sm" style="width:100%;">${isEn ? d.actionAdd.en : d.actionAdd.zh}</a>
-              <a href="${d.libraryUrl}" class="md-btn md-btn-tonal md-btn-sm" style="width:100%;">${isEn ? d.actionLib.en : d.actionLib.zh}</a>
+              <a href="${d.reportUrl}" class="md-btn md-btn-filled md-btn-sm" style="width:100%;">${t(d.actionAdd, isEn)}</a>
+              <a href="${d.libraryUrl}" class="md-btn md-btn-tonal md-btn-sm" style="width:100%;">${t(d.actionLib, isEn)}</a>
             </div>
           </div>
 
-          <!-- Column 2: M3 Progress + M3 List with Exact 16dp Inset Dividers -->
           <div class="md-bento-card">
             <div>
               <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:6px;">
-                <span class="md-title-medium">${d.list.title}</span>
+                <span class="md-title-medium">${t(d.list.title, isEn)}</span>
                 <span class="md-badge md-badge-secondary font-mono">${d.progress.pctLabel}</span>
               </div>
-              <p class="md-body-small" style="margin-bottom:10px;">${d.progress.sub}</p>
+              <p class="md-body-small" style="margin-bottom:10px;">${t(d.progress.sub, isEn)}</p>
               <div class="md-linear-progress" aria-label="Coverage progress">
                 <div class="md-linear-progress-bar" style="width:${d.progress.pct}%;"></div>
               </div>
@@ -439,7 +575,7 @@
 
             <div class="md-divider-subheader-block" style="margin-bottom:0;">
               <hr class="md-divider md-divider--full" />
-              <span class="md-divider-subheader" style="padding-left:0;">${d.list.sub}</span>
+              <span class="md-divider-subheader" style="padding-left:0;">${t(d.list.sub, isEn)}</span>
             </div>
 
             <div class="md-bento-list">
@@ -447,26 +583,25 @@
                 <div class="md-bento-list-row">
                   <span class="md-row-avatar" style="background:${r.avBg};color:${r.avColor};">${r.av}</span>
                   <div style="min-width:0;flex:1;">
-                    <div class="md-title-small">${r.name}</div>
-                    <div class="md-body-small">${r.sub}</div>
+                    <div class="md-title-small">${t(r.name, isEn)}</div>
+                    <div class="md-body-small">${t(r.sub, isEn)}</div>
                   </div>
-                  <span class="md-badge md-badge-surface">${r.role}</span>
+                  <span class="md-badge md-badge-surface">${t(r.role, isEn)}</span>
                 </div>`).join('')}
             </div>
           </div>
 
-          <!-- Column 3: M3 Summary & Tags Card -->
           <div class="md-bento-card">
             <span class="md-badge md-badge-tertiary font-mono" style="align-self:flex-start;">${d.progress.code} · M3</span>
             <div>
-              <div class="md-title-large" style="margin-bottom:6px;">${d.summaryCard.title}</div>
-              <p class="md-body-medium">${d.summaryCard.sub}</p>
+              <div class="md-title-large" style="margin-bottom:6px;">${t(d.summaryCard.title, isEn)}</div>
+              <p class="md-body-medium">${t(d.summaryCard.sub, isEn)}</p>
             </div>
 
             <hr class="md-divider md-divider--middle-inset" />
 
             <div style="display:flex;flex-wrap:wrap;gap:6px;">
-              ${d.summaryCard.tags.map(t => `<span class="md-badge md-badge-secondary">${t}</span>`).join('')}
+              ${tags.map(tag => `<span class="md-badge md-badge-secondary">${tag}</span>`).join('')}
             </div>
 
             <div style="margin-top:auto;padding:12px 14px;border-radius:12px;background:var(--md-sys-color-surface-container-low);border:1px solid var(--md-sys-color-outline-variant);">
@@ -482,17 +617,16 @@
     const pc = document.getElementById('pill-cta-label');
     const pl = document.getElementById('pill-lib-btn');
     const pb = document.getElementById('pill-cta-btn');
-    if (pt) pt.textContent = isEn ? d.pillTitle.en : d.pillTitle.zh;
-    if (ps) ps.textContent = isEn ? d.pillSub.en : d.pillSub.zh;
-    if (pc) pc.textContent = isEn ? d.ctaLabel.en : d.ctaLabel.zh;
+    if (pt) pt.textContent = t(d.pillTitle, isEn);
+    if (ps) ps.textContent = t(d.pillSub, isEn);
+    if (pc) pc.textContent = t(d.ctaLabel, isEn);
     if (pl) {
       pl.href = d.libraryUrl;
-      pl.textContent = isEn ? d.actionLib.en : d.actionLib.zh;
+      pl.textContent = t(d.actionLib, isEn);
     }
     if (pb) pb.onclick = () => { window.location.href = d.reportUrl; };
   }
 
-  /* ── Render Multi-Page Live Research Coverage Deck ── */
   function fitDeckIframeScale() {
     const vp = document.getElementById('deck-live-viewport');
     const iframe = document.getElementById('deck-live-iframe');
@@ -574,7 +708,6 @@
     }
   }
 
-  /* ── Render 8 Flagship Company & Investor Hubs ── */
   function buildCompanyVisual(kind) {
     const map = {
       google: '<svg viewBox="0 0 48 48" width="46" height="46"><path fill="#EA4335" d="M24 9.5c3.54 0 6.71 1.22 9.21 3.6l6.85-6.85C35.9 2.38 30.47 0 24 0 14.62 0 6.51 5.38 2.56 13.22l7.98 6.19C12.43 13.72 17.74 9.5 24 9.5z"/><path fill="#4285F4" d="M46.98 24.55c0-1.57-.15-3.09-.38-4.55H24v9.02h12.94c-.58 2.96-2.26 5.48-4.78 7.18l7.73 6c4.51-4.18 7.09-10.36 7.09-17.65z"/><path fill="#FBBC05" d="M10.53 28.59a14.5 14.5 0 0 1 0-9.18l-7.98-6.19a24.01 24.01 0 0 0 0 21.56l7.98-6.19z"/><path fill="#34A853" d="M24 48c6.48 0 11.93-2.13 15.89-5.81l-7.73-6c-2.15 1.45-4.92 2.3-8.16 2.3-6.26 0-11.57-4.22-13.47-9.91l-7.98 6.19C6.51 42.62 14.62 48 24 48z"/></svg>',
@@ -601,7 +734,7 @@
       const title = isEn ? item.en : item.zh;
       const cntLabel = isEn ? `${cnt} ${cnt === 1 ? 'Report' : 'Reports'}` : `${cnt} 份研报`;
       return `
-        <a class="md-company-card" href="./google-executives.html?company=${encodeURIComponent(item.id)}&theme=${encodeURIComponent(state.theme)}&lang=${encodeURIComponent(state.lang)}">
+        <a class="md-company-card" href="./google-executives.html?company=${encodeURIComponent(item.id)}">
           <div class="md-company-visual">${buildCompanyVisual(item.kind)}</div>
           <hr class="md-divider md-divider--middle-inset" />
           <div class="md-company-card-body">
@@ -615,7 +748,6 @@
     }).join('');
   }
 
-  /* ── Render M3 Divider Specs & Live Token Studio ── */
   function renderLiveStudio() {
     const pane = document.getElementById('live-code-pane');
     if (!pane) return;
@@ -719,7 +851,6 @@
 &lt;/article&gt;</pre>`;
   }
 
-  /* ── Apply Appearance & Language ── */
   function applyAppearance() {
     document.documentElement.setAttribute('data-theme', state.theme);
     document.documentElement.setAttribute('data-accent', state.accent);
@@ -752,6 +883,7 @@
     document.documentElement.setAttribute('lang', state.lang === 'en' ? 'en' : 'zh-CN');
     document.documentElement.setAttribute('data-lang', state.lang);
     safeSet('anan_lang', state.lang);
+    document.title = dict.pageTitle;
 
     document.querySelectorAll('[data-i18n]').forEach(el => {
       const k = el.dataset.i18n;
@@ -761,6 +893,8 @@
       const k = el.dataset.i18nHtml;
       if (dict[k] !== undefined) el.innerHTML = dict[k];
     });
+    const rc = document.getElementById('btn-reader-close');
+    if (rc) rc.textContent = dict.readerClose;
 
     startTypewriter();
     renderShowcase(state.activeTab);
@@ -769,7 +903,6 @@
     renderLiveStudio();
   }
 
-  /* ── Event Delegation ── */
   document.addEventListener('click', e => {
     const openTrigger = e.target.closest('[data-open]');
     if (openTrigger) {
@@ -867,7 +1000,6 @@
     });
   }
 
-  /* Sync with Unified M3 Site Header */
   window.addEventListener('anan:langchange', e => {
     state.lang = (e.detail && e.detail.lang) || 'zh';
     applyLanguage();

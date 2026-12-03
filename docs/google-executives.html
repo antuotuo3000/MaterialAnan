@@ -113,7 +113,7 @@
         return {
           id: e.id, zh: e.zh, en: e.en, ticker: e.ticker || e.id.toUpperCase(),
           subZh: e.sub + ' · 已上传 HTML 深度研报',
-          subEn: e.sub + ' · Uploaded Interactive HTML Reports'
+          subEn: (e.sub || '').replace('人物传记', 'Biography') + ' · Uploaded Interactive HTML Reports'
         };
       });
 
