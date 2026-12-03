@@ -480,7 +480,21 @@ header#anan-site-header .sh-mobile-btn:hover {
   background: color-mix(in srgb, var(--sh-on-surface) 8%, transparent);
 }
 
-@media (max-width: 1060px) {
+@media (max-width: 1120px) {
+  header#anan-site-header .sh-inner {
+    padding: 0 14px !important;
+    gap: 10px !important;
+  }
+  header#anan-site-header .sh-nav-link {
+    padding: 0 11px;
+    font-size: 0.84rem;
+  }
+  header#anan-site-header .sh-search-pill {
+    min-width: 140px;
+  }
+}
+
+@media (max-width: 960px) {
   header#anan-site-header .sh-nav,
   header#anan-site-header .sh-search-pill {
     display: none !important;
@@ -492,14 +506,24 @@ header#anan-site-header .sh-mobile-btn:hover {
 
 @media (max-width: 720px) {
   header#anan-site-header .sh-inner {
-    height: 60px !important;
-    padding: 0 12px !important;
+    height: 58px !important;
+    padding: 0 10px !important;
+  }
+  header#anan-site-header .sh-brand-mark {
+    width: 34px;
+    height: 34px;
   }
   header#anan-site-header .sh-brand-m3-tag {
     display: none;
   }
   header#anan-site-header .sh-actions {
     gap: 2px;
+  }
+  header#anan-site-header .sh-lang-btn,
+  header#anan-site-header #langSwitchGroup button:not(.active) {
+    height: 36px !important;
+    min-width: 40px !important;
+    padding: 0 11px !important;
   }
 }
 

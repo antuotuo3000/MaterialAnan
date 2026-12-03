@@ -393,11 +393,16 @@
 .md-segmented {
   display: inline-flex;
   align-items: stretch;
+  max-width: 100%;
   border-radius: var(--md-sys-shape-corner-full);
   border: 1px solid var(--md-sys-color-outline);
-  overflow: hidden;
+  overflow-x: auto;
+  overflow-y: hidden;
+  scrollbar-width: none;
+  -webkit-overflow-scrolling: touch;
   background-color: transparent;
 }
+.md-segmented::-webkit-scrollbar { display: none; }
 
 .md-segmented-btn {
   position: relative;
@@ -405,7 +410,7 @@
   align-items: center;
   justify-content: center;
   gap: 6px;
-  height: 38px;
+  height: 40px;
   padding: 0 16px;
   border: none;
   border-right: 1px solid var(--md-sys-color-outline);
@@ -415,6 +420,7 @@
   font-weight: 500;
   cursor: pointer;
   white-space: nowrap;
+  flex-shrink: 0;
   transition: background-color var(--md-sys-motion-duration-short4) var(--md-sys-motion-easing-standard);
 }
 
@@ -462,9 +468,10 @@
   min-width: 0;
   border: none;
   background: transparent;
-  font-size: 0.9375rem;
+  font-size: 1rem;
   color: var(--md-sys-color-on-surface);
   outline: none;
+  touch-action: manipulation;
 }
 
 .md-field-input::placeholder {
