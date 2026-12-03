@@ -1,0 +1,419 @@
+<!DOCTYPE html>
+<html lang="zh-CN" data-theme="light" data-accent="blue" data-radius="medium">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>王安安数据中心 · Anan Research — Material Design 3 价值投资研究档案库</title>
+  <meta name="description" content="基于 Material Design 3 (M3) 规范构建的纯静态个人价值投资研究档案库，收录 419 份交互式深度研报，覆盖 87 家全球顶级公司与投资大师。" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;600&family=Noto+Sans+SC:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@500;600;700&family=Roboto:wght@400;500;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="./styles/m3-tokens.css" />
+  <link rel="stylesheet" href="./styles/m3-components.css" />
+  <link rel="stylesheet" href="./styles/m3-layout.css" />
+  <link rel="stylesheet" href="./assets/site-header.css" />
+  <script src="./assets/reports-catalog.js"></script>
+</head>
+<body class="md-page">
+  <!-- M3 Announcement Strip -->
+  <div class="md-announcement">
+    <div class="md-announcement-inner">
+      <span style="display:inline-flex;align-items:center;gap:6px;">
+        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="flex-shrink:0;" aria-hidden="true"><path d="M13 2L3 14h9l-1 8 10-12h-9l1-8z"/></svg>
+        <span data-i18n="annText">最新全景研报：Alphabet &amp; Google 20 大核心高管深度解构</span>
+      </span>
+      <button type="button" class="md-announcement-cta" data-open="google-20-executives" data-i18n="annCta">立即阅读 →</button>
+    </div>
+  </div>
+
+  <!-- Unified M3 Top App Bar -->
+  <header id="anan-site-header" class="anan-sh" data-page-type="portal"></header>
+  <script src="./assets/site-header.js"></script>
+
+  <main class="md-main" id="top">
+    <!-- ==================== 1. M3 Expressive Hero Section ==================== -->
+    <section class="md-hero-wrap">
+      <div class="md-container">
+        <div class="md-hero-card">
+          <button type="button" class="md-hero-trust-chip" data-open="google-12-products">
+            <span class="md-avatar-stack" aria-hidden="true">
+              <span class="md-stack-dot" style="background:#1a1c20;">
+                <svg viewBox="0 0 24 24" width="12" height="12" fill="#ffffff"><path d="M16.365 1.43c0 1.14-.493 2.27-1.177 3.08-.744.9-1.99 1.57-2.987 1.57-.12 0-.23-.02-.3-.03-.01-.06-.04-.22-.04-.39 0-1.15.572-2.27 1.206-2.98.804-.94 2.142-1.64 3.248-1.68.03.13.05.28.05.43zm4.565 15.71c-.03.07-.463 1.58-1.518 3.12-.945 1.34-1.94 2.71-3.43 2.71-1.517 0-1.9-.88-3.63-.88-1.698 0-2.302.91-3.67.91-1.377 0-2.332-1.26-3.428-2.8-1.287-1.82-2.323-4.63-2.323-7.28 0-4.28 2.797-6.55 5.552-6.55 1.448 0 2.675.95 3.6.95.865 0 2.222-1.01 3.902-1.01.613 0 2.886.06 4.374 2.19-.13.09-2.383 1.37-2.383 4.19 0 3.26 2.854 4.42 2.955 4.45z"/></svg>
+              </span>
+              <span class="md-stack-dot" style="background:#ffffff;">
+                <svg viewBox="0 0 48 48" width="13" height="13"><path fill="#EA4335" d="M24 9.5c3.54 0 6.71 1.22 9.21 3.6l6.85-6.85C35.9 2.38 30.47 0 24 0 14.62 0 6.51 5.38 2.56 13.22l7.98 6.19C12.43 13.72 17.74 9.5 24 9.5z"/><path fill="#4285F4" d="M46.98 24.55c0-1.57-.15-3.09-.38-4.55H24v9.02h12.94c-.58 2.96-2.26 5.48-4.78 7.18l7.73 6c4.51-4.18 7.09-10.36 7.09-17.65z"/><path fill="#FBBC05" d="M10.53 28.59a14.5 14.5 0 0 1 0-9.18l-7.98-6.19a24.01 24.01 0 0 0 0 21.56l7.98-6.19z"/><path fill="#34A853" d="M24 48c6.48 0 11.93-2.13 15.89-5.81l-7.73-6c-2.15 1.45-4.92 2.3-8.16 2.3-6.26 0-11.57-4.22-13.47-9.91l-7.98 6.19C6.51 42.62 14.62 48 24 48z"/></svg>
+              </span>
+              <span class="md-stack-dot" style="background:#d93025;">
+                <svg viewBox="0 0 24 24" width="12" height="12" fill="#ffffff"><path d="M12 5.362l2.475-3.026s4.245.09 8.471 2.054c-1.082 1.636-3.231 2.438-3.231 2.438-.146-1.439-1.154-1.79-4.354-1.79L12 21.855 8.638 5.038c-3.199 0-4.207.351-4.353 1.79 0 0-2.149-.802-3.231-2.438 4.226-1.964 8.471-2.054 8.471-2.054L12 5.362z"/></svg>
+              </span>
+              <span class="md-stack-dot" style="background:#ffffff;">
+                <svg viewBox="0 0 24 24" width="12" height="12"><rect x="2" y="2" width="9" height="9" fill="#F25022"/><rect x="13" y="2" width="9" height="9" fill="#7FBA00"/><rect x="2" y="13" width="9" height="9" fill="#00A4EF"/><rect x="13" y="13" width="9" height="9" fill="#FFB900"/></svg>
+              </span>
+            </span>
+            <span data-i18n-html="heroTrust"><strong>王安安数据中心</strong> · Material Design 3 价值投资研究档案库</span>
+          </button>
+
+          <h1 class="md-display-large md-hero-title">
+            <span class="md-hero-type-line">
+              <span id="hero-type-text">价格与价值</span><span class="md-hero-caret" aria-hidden="true"></span>
+            </span>
+            <span class="md-hero-static-line" data-i18n="heroLine2">终将精准对齐</span>
+          </h1>
+
+          <p class="md-body-large md-hero-subtitle" data-i18n="heroSubShort">
+            深度公司拆解、高管权力图谱、企业文化基因与自由现金流估值框架。全站采用 Material Design 3 色彩角色、表面层级与精准分割线体系构建。
+          </p>
+
+          <div class="md-hero-actions">
+            <a href="./blocks.html" class="md-btn md-btn-filled md-btn-lg">
+              <span data-i18n="heroCtaMain">开始阅读研报库</span>
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><line x1="5" y1="12" x2="19" y2="12"/><polyline points="12 5 19 12 12 19"/></svg>
+            </a>
+            <a href="#customizer-section" class="md-btn md-btn-tonal md-btn-lg">
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9c.26.6.85 1 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>
+              <span data-i18n="heroCtaStudio">M3 主题与 Divider 规范</span>
+            </a>
+          </div>
+
+          <!-- 4-Column Hero Stats Strip with M3 Vertical Dividers -->
+          <div class="md-hero-stats">
+            <div class="md-hero-stat">
+              <div class="md-hero-stat-val tabular-nums" id="stat-reports-count">419</div>
+              <div class="md-hero-stat-lbl" data-i18n="statReports">交互式深度研报</div>
+            </div>
+            <div class="md-hero-stat">
+              <div class="md-hero-stat-val tabular-nums" id="stat-entities-count">87</div>
+              <div class="md-hero-stat-lbl" data-i18n="statEntities">公司与投资大师档案</div>
+            </div>
+            <div class="md-hero-stat">
+              <div class="md-hero-stat-val tabular-nums">6</div>
+              <div class="md-hero-stat-lbl" data-i18n="statDims">核心基本面研究维度</div>
+            </div>
+            <div class="md-hero-stat">
+              <div class="md-hero-stat-val">M3</div>
+              <div class="md-hero-stat-lbl" data-i18n="statM3">双语与动态配色体系</div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== 2. Flagship Interactive Showcase ==================== -->
+    <section class="md-section" id="showcase">
+      <div class="md-container">
+        <div class="md-showcase-shell">
+          <!-- Mobile Active Tab Header -->
+          <div class="md-showcase-mobile-bar">
+            <div style="min-width:0;flex:1;">
+              <div style="display:flex;align-items:center;gap:8px;">
+                <span class="md-title-medium" id="smc-title">公司产品拆解</span>
+                <span class="md-badge md-badge-primary font-mono" id="smc-badge">GOOGL</span>
+              </div>
+              <div class="md-body-small" id="smc-desc" style="margin-top:2px;">Google 12 款核心产品商业中枢</div>
+            </div>
+            <div style="display:flex;align-items:center;gap:6px;">
+              <button type="button" class="md-icon-btn md-icon-btn--outlined" id="btn-showcase-prev" aria-label="上一专题">
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="15 18 9 12 15 6"/></svg>
+              </button>
+              <button type="button" class="md-icon-btn md-icon-btn--outlined" id="btn-showcase-next" aria-label="下一专题">
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="9 18 15 12 9 6"/></svg>
+              </button>
+            </div>
+          </div>
+
+          <!-- Desktop M3 Primary Tabs -->
+          <div class="md-showcase-tabs" role="tablist">
+            <button type="button" class="md-showcase-tab is-active" role="tab" aria-selected="true" data-tab="company">
+              <span class="md-showcase-tab-top">
+                <span class="md-showcase-tab-icon"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"><path d="M21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16z"/></svg></span>
+                <span class="md-badge md-badge-primary font-mono">GOOGL</span>
+              </span>
+              <span class="md-showcase-tab-title" data-i18n="ddCompanyT">公司产品拆解</span>
+              <span class="md-showcase-tab-desc" data-i18n="ddCompanyD">Google 12 款核心产品商业中枢</span>
+            </button>
+
+            <button type="button" class="md-showcase-tab" role="tab" aria-selected="false" data-tab="executive">
+              <span class="md-showcase-tab-top">
+                <span class="md-showcase-tab-icon"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/></svg></span>
+                <span class="md-badge md-badge-secondary font-mono">SPCX</span>
+              </span>
+              <span class="md-showcase-tab-title" data-i18n="ddExecT">高管全景图谱</span>
+              <span class="md-showcase-tab-desc" data-i18n="ddExecD">SpaceX 20 位核心高管与董事会</span>
+            </button>
+
+            <button type="button" class="md-showcase-tab" role="tab" aria-selected="false" data-tab="culture">
+              <span class="md-showcase-tab-top">
+                <span class="md-showcase-tab-icon"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"><rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/></svg></span>
+                <span class="md-badge md-badge-tertiary font-mono">BRK</span>
+              </span>
+              <span class="md-showcase-tab-title" data-i18n="ddCultureT">企业文化与组织</span>
+              <span class="md-showcase-tab-desc" data-i18n="ddCultureD">巴菲特 48 家投资公司全景中枢</span>
+            </button>
+
+            <button type="button" class="md-showcase-tab" role="tab" aria-selected="false" data-tab="framework">
+              <span class="md-showcase-tab-top">
+                <span class="md-showcase-tab-icon"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"><path d="M12 2L2 7l10 5 10-5-10-5z"/><path d="M2 17l10 5 10-5"/><path d="M2 12l10 5 10-5"/></svg></span>
+                <span class="md-badge md-badge-surface font-mono">JOBS</span>
+              </span>
+              <span class="md-showcase-tab-title" data-i18n="ddFrameT">领袖专论与框架</span>
+              <span class="md-showcase-tab-desc" data-i18n="ddFrameD">乔布斯经典语录与产品哲学档案</span>
+            </button>
+          </div>
+
+          <!-- Dynamic M3 Bento Stage -->
+          <div class="md-showcase-stage" id="showcase-stage-mount"></div>
+
+          <!-- Bottom M3 Tonal Action Bar -->
+          <div class="md-showcase-footbar">
+            <div style="min-width:0;flex:1;">
+              <div class="md-title-medium" id="pill-title">Alphabet &amp; Google 全线 12 款核心产品商业中枢</div>
+              <div class="md-body-small" id="pill-sub" style="margin-top:2px;">Search · YouTube · Ads · Cloud · Gemini · Waymo 一站式交互研报</div>
+            </div>
+            <div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap;">
+              <a href="./google-executives.html?company=google" class="md-btn md-btn-outlined md-btn-sm" id="pill-lib-btn">查看公司全集</a>
+              <button type="button" class="md-btn md-btn-filled md-btn-sm" id="pill-cta-btn">
+                <span id="pill-cta-label">阅读研报 · GOOGL</span>
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><polyline points="9 18 15 12 9 6"/></svg>
+              </button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Full-Width M3 Divider -->
+    <div class="md-container"><hr class="md-divider md-divider--full" /></div>
+
+    <!-- ==================== 3. Multi-Page Live Research Coverage Deck ==================== -->
+    <section class="md-section" id="coverage">
+      <div class="md-container">
+        <div class="md-section-head md-section-head--center">
+          <span class="md-eyebrow-chip">
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="4" width="18" height="16" rx="2"/><line x1="9" y1="4" x2="9" y2="20"/></svg>
+            <span data-i18n="coveragePill">深度研究专题库</span>
+          </span>
+          <h2 class="md-display-small" data-i18n-html="deckHeading">多维度实时交互<br/>深度研究覆盖库</h2>
+          <p class="md-body-medium" style="margin-top:8px;" data-i18n="deckSub">
+            使用下方 Material 3 筛选标签切换六大研究维度，即时预览真实交互研报页面。
+          </p>
+        </div>
+
+        <!-- M3 Filter Chips Row -->
+        <div class="md-chip-row" id="deck-company-pills" role="tablist">
+          <button type="button" class="md-chip is-selected" data-deck-company="biz" role="tab" aria-selected="true">
+            <span class="md-chip-check"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg></span>
+            <span data-i18n="catBiz">商业模式</span>
+            <span class="md-chip-badge">133</span>
+          </button>
+          <button type="button" class="md-chip" data-deck-company="prod" role="tab" aria-selected="false">
+            <span class="md-chip-check"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg></span>
+            <span data-i18n="catProd">产品与服务</span>
+            <span class="md-chip-badge">99</span>
+          </button>
+          <button type="button" class="md-chip" data-deck-company="exec" role="tab" aria-selected="false">
+            <span class="md-chip-check"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg></span>
+            <span data-i18n="catExec">高管与董事</span>
+            <span class="md-chip-badge">59</span>
+          </button>
+          <button type="button" class="md-chip" data-deck-company="culture" role="tab" aria-selected="false">
+            <span class="md-chip-check"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg></span>
+            <span data-i18n="catCulture">企业文化</span>
+            <span class="md-chip-badge">80</span>
+          </button>
+          <button type="button" class="md-chip" data-deck-company="fin" role="tab" aria-selected="false">
+            <span class="md-chip-check"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg></span>
+            <span data-i18n="catFin">财报分析</span>
+            <span class="md-chip-badge">75</span>
+          </button>
+          <button type="button" class="md-chip" data-deck-company="investor" role="tab" aria-selected="false">
+            <span class="md-chip-check"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg></span>
+            <span data-i18n="catInvestor">知名投资人</span>
+            <span class="md-chip-badge">122</span>
+          </button>
+        </div>
+
+        <div id="stacked-deck-mount"></div>
+      </div>
+    </section>
+
+    <!-- Full-Width M3 Divider -->
+    <div class="md-container"><hr class="md-divider md-divider--full" /></div>
+
+    <!-- ==================== 4. 8 Flagship Company & Investor Hubs ==================== -->
+    <section class="md-section" id="principles">
+      <div class="md-container">
+        <div class="md-section-head">
+          <div>
+            <span class="md-eyebrow-chip">
+              <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="18" height="18" rx="2"/><path d="M9 3v18"/></svg>
+              <span data-i18n="prinPill">公司与投资人档案</span>
+            </span>
+            <h2 class="md-display-small" data-i18n-html="prinTitle">深度追踪全球顶级企业与传奇投资人</h2>
+            <p class="md-body-medium" style="margin-top:6px;max-width:620px;" data-i18n-html="prinSub">
+              覆盖 <strong>8 大核心旗舰专题页</strong>与全站 <strong>87 个公司/人物档案</strong>，直达高管图谱、企业文化、核心产品与商业模式全集。
+            </p>
+          </div>
+          <a class="md-btn md-btn-tonal" id="cb-browse-all-link" href="./blocks.html">
+            <span data-i18n="cbBrowseAll">浏览全部 87 个档案</span>
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="5" y1="12" x2="19" y2="12"/><polyline points="12 5 19 12 12 19"/></svg>
+          </a>
+        </div>
+
+        <div class="md-company-grid" id="company-blocks-grid"></div>
+      </div>
+    </section>
+
+    <!-- Full-Width M3 Divider -->
+    <div class="md-container"><hr class="md-divider md-divider--full" /></div>
+
+    <!-- ==================== 5. Live M3 Divider Specs & Theme Studio + Newsletter ==================== -->
+    <section class="md-section" id="customizer-section">
+      <div class="md-container">
+        <div class="md-section-head md-section-head--center">
+          <span class="md-eyebrow-chip">
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="3" y1="12" x2="21" y2="12"/><circle cx="8" cy="7" r="2"/><circle cx="16" cy="17" r="2"/></svg>
+            <span data-i18n="custPill">Material Design 3 · Divider Specs &amp; Studio</span>
+          </span>
+          <h2 class="md-display-small" data-i18n-html="custTitle">M3 分割线规范、动态主题<br/>与季度备忘录订阅</h2>
+          <p class="md-body-medium" style="margin-top:8px;" data-i18n-html="custSub">
+            遵循 <strong>m3.material.io/components/divider/specs</strong> 规范，实时预览全宽 / 16dp 缩进 / 双向缩进分割线，并自由切换动态配色、阅读肤色与圆角层级。
+          </p>
+        </div>
+
+        <div class="md-studio-card">
+          <div class="md-studio-topbar">
+            <div class="md-studio-tabs" role="tablist">
+              <button type="button" class="md-studio-tab is-active" data-code-tab="divider" role="tab" aria-selected="true">divider-specs.m3</button>
+              <button type="button" class="md-studio-tab" data-code-tab="globals" role="tab" aria-selected="false">m3-tokens.css</button>
+              <button type="button" class="md-studio-tab" data-code-tab="subscribe" role="tab" aria-selected="false">subscribe.html</button>
+            </div>
+            <span class="md-badge md-badge-surface font-mono">outline-variant · 1dp</span>
+          </div>
+
+          <!-- Responsive Mobile/Tablet Customization Bar -->
+          <div class="md-studio-mobile-controls" aria-label="移动端 M3 主题定制">
+            <div class="md-studio-mob-row">
+              <span class="md-label-medium" data-i18n="skinAccentTitle">动态配色 (Seed)</span>
+              <div style="display:flex;gap:6px;">
+                <button type="button" class="md-rail-btn is-active" data-set-accent="blue" title="Material Blue"><span class="md-seed-dot" style="background:#0b57d0;"></span></button>
+                <button type="button" class="md-rail-btn" data-set-accent="green" title="Forest Sage"><span class="md-seed-dot" style="background:#146c2e;"></span></button>
+                <button type="button" class="md-rail-btn" data-set-accent="orange" title="Warm Terracotta"><span class="md-seed-dot" style="background:#9c4221;"></span></button>
+                <button type="button" class="md-rail-btn" data-set-accent="teal" title="Deep Teal"><span class="md-seed-dot" style="background:#006874;"></span></button>
+                <button type="button" class="md-rail-btn" data-set-accent="neutral" title="Slate Neutral"><span class="md-seed-dot" style="background:#44474e;"></span></button>
+              </div>
+            </div>
+            <hr class="md-divider md-divider--full" />
+            <div class="md-studio-mob-row">
+              <span class="md-label-medium" data-i18n="skinSurfaceTitle">表面主题 (Surface)</span>
+              <div class="md-segmented">
+                <button type="button" class="md-segmented-btn is-active" data-set-theme="light" data-i18n="skinLight">纯白</button>
+                <button type="button" class="md-segmented-btn" data-set-theme="paper" data-i18n="skinPaper">暖纸</button>
+                <button type="button" class="md-segmented-btn" data-set-theme="dark" data-i18n="skinDark">暗夜</button>
+              </div>
+            </div>
+            <hr class="md-divider md-divider--full" />
+            <div class="md-studio-mob-row">
+              <span class="md-label-medium" data-i18n="radiusTitle">形状尺度 (Shape)</span>
+              <div class="md-segmented">
+                <button type="button" class="md-segmented-btn" data-set-radius="small">Small</button>
+                <button type="button" class="md-segmented-btn is-active" data-set-radius="medium">Medium</button>
+                <button type="button" class="md-segmented-btn" data-set-radius="large">Large</button>
+              </div>
+            </div>
+          </div>
+
+          <div class="md-studio-body">
+            <!-- Left: Live M3 Divider Specs & Token Inspector -->
+            <div class="md-studio-inspector" id="live-code-pane"></div>
+
+            <!-- Center: Live M3 Newsletter Preview Card -->
+            <div class="md-studio-preview">
+              <div class="md-subscribe-card">
+                <div class="md-subscribe-icon" aria-hidden="true">
+                  <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"><path d="M4 4h16c1.1 0 2 .9 2 2v12c0 1.1-.9 2-2 2H4c-1.1 0-2-.9-2-2V6c0-1.1.9-2 2-2z"/><polyline points="22,6 12,13 2,6"/></svg>
+                </div>
+                <div class="md-title-large" style="margin-bottom:6px;" data-i18n="subTitle">订阅季度研究备忘录</div>
+                <p class="md-body-small" style="margin-bottom:20px;" data-i18n="subDesc">输入邮箱，新研报发布时第一时间同步送达。</p>
+
+                <form id="newsletter-form" novalidate style="text-align:left;">
+                  <label for="newsletter-email" class="md-label-medium" style="display:block;margin-bottom:6px;color:var(--md-sys-color-on-surface);">
+                    <span data-i18n="emailLabel">电子邮箱地址</span> <span style="color:var(--md-sys-color-primary);">*</span>
+                  </label>
+                  <div class="md-field-outlined" style="margin-bottom:14px;">
+                    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="var(--md-sys-color-on-surface-variant)" stroke-width="1.9"><path d="M4 4h16c1.1 0 2 .9 2 2v12c0 1.1-.9 2-2 2H4c-1.1 0-2-.9-2-2V6c0-1.1.9-2 2-2z"/><polyline points="22,6 12,13 2,6"/></svg>
+                    <input type="email" id="newsletter-email" class="md-field-input" placeholder="hello@anan.research" required />
+                  </div>
+                  <button type="submit" class="md-btn md-btn-filled" style="width:100%;height:44px;" data-i18n="subBtn">免费订阅备忘录</button>
+                </form>
+
+                <!-- Exact M3 Middle-Inset Divider (16dp left & right) -->
+                <hr class="md-divider md-divider--middle-inset" style="margin-top:20px;margin-bottom:14px;" />
+
+                <div class="md-body-small" data-i18n="subAlt">想直接交流或查看作者信息？</div>
+                <button type="button" class="md-btn md-btn-text md-btn-sm" id="btn-copy-email" style="margin-top:4px;" data-i18n="copyEmailBtn">复制主理人联系邮箱</button>
+              </div>
+            </div>
+
+            <!-- Right: Desktop Vertical M3 Seed / Surface / Shape Rail -->
+            <div class="md-studio-rail" aria-label="M3 外观定制工具条">
+              <div class="md-rail-group">
+                <button type="button" class="md-rail-btn is-active" data-set-accent="blue" title="Material Blue"><span class="md-seed-dot" style="background:#0b57d0;"></span></button>
+                <button type="button" class="md-rail-btn" data-set-accent="green" title="Forest Sage"><span class="md-seed-dot" style="background:#146c2e;"></span></button>
+                <button type="button" class="md-rail-btn" data-set-accent="orange" title="Warm Terracotta"><span class="md-seed-dot" style="background:#9c4221;"></span></button>
+                <button type="button" class="md-rail-btn" data-set-accent="teal" title="Deep Teal"><span class="md-seed-dot" style="background:#006874;"></span></button>
+                <button type="button" class="md-rail-btn" data-set-accent="neutral" title="Slate Neutral"><span class="md-seed-dot" style="background:#44474e;"></span></button>
+              </div>
+
+              <hr class="md-divider md-divider--middle-inset" />
+
+              <div class="md-rail-group">
+                <button type="button" class="md-rail-btn is-active" data-set-theme="light" title="纯白 Light">
+                  <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"><circle cx="12" cy="12" r="4"/><line x1="12" y1="2" x2="12" y2="4"/><line x1="12" y1="20" x2="12" y2="22"/><line x1="4.93" y1="4.93" x2="6.34" y2="6.34"/><line x1="17.66" y1="17.66" x2="19.07" y2="19.07"/><line x1="2" y1="12" x2="4" y2="12"/><line x1="20" y1="12" x2="22" y2="12"/></svg>
+                </button>
+                <button type="button" class="md-rail-btn" data-set-theme="paper" title="暖纸护眼 Paper">
+                  <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/></svg>
+                </button>
+                <button type="button" class="md-rail-btn" data-set-theme="dark" title="暗夜 Dark">
+                  <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg>
+                </button>
+              </div>
+
+              <hr class="md-divider md-divider--middle-inset" />
+
+              <div class="md-rail-group">
+                <button type="button" class="md-rail-btn" data-set-radius="small" title="紧凑圆角 Small">
+                  <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="4" y="4" width="16" height="16" rx="2"/></svg>
+                </button>
+                <button type="button" class="md-rail-btn is-active" data-set-radius="medium" title="标准 M3 圆角 Medium">
+                  <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="4" y="4" width="16" height="16" rx="5"/></svg>
+                </button>
+                <button type="button" class="md-rail-btn" data-set-radius="large" title="表现力圆角 Large">
+                  <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="4" y="4" width="16" height="16" rx="8"/></svg>
+                </button>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- M3 Full-Screen Reader Sheet -->
+  <div class="md-reader-overlay" id="reader-overlay" role="dialog" aria-modal="true" aria-hidden="true">
+    <div class="md-reader-bar">
+      <div style="display:flex;align-items:center;gap:10px;min-width:0;">
+        <button type="button" class="md-btn md-btn-tonal md-btn-sm" id="btn-reader-close">← 返回首页</button>
+        <span class="md-badge md-badge-primary font-mono" id="reader-ticker">GOOGL</span>
+        <span class="md-title-small" id="reader-title" style="white-space:nowrap;overflow:hidden;text-overflow:ellipsis;"></span>
+      </div>
+      <div id="reader-actions"></div>
+    </div>
+    <div class="md-reader-body" id="reader-scroll"></div>
+  </div>
+
+  <!-- M3 Snackbar Host -->
+  <div class="md-snackbar-host" id="snackbar-host" aria-live="polite"></div>
+
+  <script src="./js/home.js"></script>
+</body>
+</html>

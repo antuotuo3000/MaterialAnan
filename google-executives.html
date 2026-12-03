@@ -1,0 +1,350 @@
+<!DOCTYPE html>
+<html lang="zh-CN" data-theme="light" data-accent="blue" data-radius="medium">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>公司与投资大师研报档案 · MaterialAnan (Material Design 3)</title>
+  <meta name="description" content="按公司或投资大师浏览全部已上传的交互式深度研报集合，支持研究维度筛选与多系列分卷导航。" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;600&family=Noto+Sans+SC:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@500;600;700&family=Roboto:wght@400;500;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="./styles/m3-tokens.css" />
+  <link rel="stylesheet" href="./styles/m3-components.css" />
+  <link rel="stylesheet" href="./styles/m3-layout.css" />
+  <link rel="stylesheet" href="./assets/site-header.css" />
+  <script src="./assets/reports-catalog.js"></script>
+</head>
+<body class="md-page">
+  <header id="anan-site-header" class="anan-sh" data-page-type="portal"></header>
+  <script src="./assets/site-header.js"></script>
+
+  <main class="md-main">
+    <!-- M3 Company / Investor Hero -->
+    <section class="md-page-hero">
+      <div class="md-container" style="display:flex;flex-direction:column;align-items:center;">
+        <nav class="md-breadcrumb" aria-label="面包屑导航">
+          <a href="./blocks.html" id="crumb-blocks">研报库</a>
+          <span aria-hidden="true">/</span>
+          <span id="crumb-company">谷歌</span>
+        </nav>
+        <h1 class="md-display-medium" id="co-title" style="margin-bottom:10px;">谷歌</h1>
+        <p class="md-body-large" id="co-sub" style="max-width:600px;">收录该公司已上传的全部 HTML 深度研报页面，点击卡片直接打开原版交互报告。</p>
+      </div>
+    </section>
+
+    <div class="md-container"><hr class="md-divider md-divider--full" /></div>
+
+    <!-- M3 Filter Chips Bar -->
+    <section class="md-section md-section--tight">
+      <div class="md-container">
+        <div class="md-divider-subheader-block" style="margin-bottom:14px;">
+          <span class="md-divider-subheader" id="cat-eyebrow-label" style="padding-left:0;">研究维度分类</span>
+        </div>
+        <div class="md-chip-row" id="company-pills" style="justify-content:flex-start;margin-bottom:0;" role="tablist"></div>
+      </div>
+    </section>
+
+    <!-- Featured Interactive Hubs -->
+    <div id="featured-divider" class="md-container" style="display:none;"><hr class="md-divider md-divider--full" /></div>
+    <section class="md-section" id="featured-section" style="display:none;">
+      <div class="md-container">
+        <div class="md-section-head">
+          <div>
+            <div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap;">
+              <h2 class="md-headline-medium" id="featured-heading">特别推荐</h2>
+              <span class="md-badge md-badge-primary" id="featured-badge">★ 全景交互中枢</span>
+            </div>
+            <p class="md-body-medium" id="featured-desc" style="margin-top:6px;">内置多产品 / 多高管全景切换中枢，可一键切换子专题并实时重绘全部图表。</p>
+          </div>
+          <span class="md-badge md-badge-secondary font-mono" id="featured-count">2 份特别推荐</span>
+        </div>
+        <div class="md-tiles-grid" id="featured-grid"></div>
+      </div>
+    </section>
+
+    <!-- Multi-Series Sections (e.g. Duan Yongping Xueqiu vs Quotes) -->
+    <div id="series-sections-mount"></div>
+
+    <!-- All Uploaded Reports -->
+    <div id="all-reports-divider" class="md-container"><hr class="md-divider md-divider--full" /></div>
+    <section class="md-section" id="all-reports-section">
+      <div class="md-container">
+        <div class="md-section-head">
+          <div>
+            <h2 class="md-headline-medium" id="list-heading">已上传 HTML 研报页面</h2>
+            <p class="md-body-medium" id="list-desc" style="margin-top:4px;">点击任意卡片直接打开对应完整交互研报。</p>
+          </div>
+          <span class="md-badge md-badge-secondary font-mono" id="list-count">1 份研报</span>
+        </div>
+        <div class="md-tiles-grid" id="reports-grid"></div>
+      </div>
+    </section>
+  </main>
+
+  <script>
+    (function () {
+      function safeGet(k, fb) { try { return window.localStorage.getItem(k) || fb; } catch (e) { return fb; } }
+      function safeSet(k, v) { try { window.localStorage.setItem(k, v); } catch (e) {} }
+
+      var params = new URLSearchParams(window.location.search);
+      var state = {
+        company: (params.get('company') || 'google').toLowerCase(),
+        cat: (params.get('cat') || 'all').toLowerCase(),
+        lang: params.get('lang') || safeGet('anan_lang', 'zh'),
+        theme: params.get('theme') || safeGet('anan_theme', 'light'),
+        accent: params.get('accent') || safeGet('anan_accent', 'blue'),
+        radius: params.get('radius') || safeGet('anan_radius', 'medium')
+      };
+
+      var CATS_LIST = [
+        { id: 'all',      zh: '全部',       en: 'All' },
+        { id: 'biz',      zh: '商业模式',   en: 'Business Model' },
+        { id: 'prod',     zh: '产品与服务', en: 'Products & Services' },
+        { id: 'exec',     zh: '高管与董事', en: 'Executives & Directors' },
+        { id: 'culture',  zh: '企业文化',   en: 'Corporate Culture' },
+        { id: 'fin',      zh: '财报分析',   en: 'Financial Analysis' },
+        { id: 'investor', zh: '知名投资人', en: 'Famous Investors' }
+      ];
+
+      var CAT_MAP = {};
+      ((window.ANAN_REPORTS_CATALOG && window.ANAN_REPORTS_CATALOG.cats) || []).forEach(function (c) { CAT_MAP[c.id] = c; });
+
+      var COMPANIES = ((window.ANAN_REPORTS_CATALOG && window.ANAN_REPORTS_CATALOG.entities) || []).map(function (e) {
+        return {
+          id: e.id, zh: e.zh, en: e.en, ticker: e.ticker || e.id.toUpperCase(),
+          subZh: e.sub + ' · 已上传 HTML 深度研报',
+          subEn: e.sub + ' · Uploaded Interactive HTML Reports'
+        };
+      });
+
+      var UPLOADED_HTML = ((window.ANAN_REPORTS_CATALOG && window.ANAN_REPORTS_CATALOG.reports) || []).map(function (r) {
+        return {
+          company: r.entity,
+          file: r.file,
+          href: './reports/' + r.file,
+          zhTitle: r.zhTitle,
+          enTitle: r.enTitle,
+          cats: r.cats || [],
+          zhCat: (r.cats || []).map(function (id) { return (CAT_MAP[id] && CAT_MAP[id].zh) || id; }).join(' · '),
+          enCat: (r.cats || []).map(function (id) { return (CAT_MAP[id] && CAT_MAP[id].en) || id; }).join(' · '),
+          isNew: Boolean(r.isNew),
+          featured: Boolean(r.featured),
+          seriesId: r.seriesId || '',
+          seriesZh: r.seriesZh || '',
+          seriesEn: r.seriesEn || ''
+        };
+      });
+
+      var CHECK_SVG = '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg>';
+      var ARROW_SVG = '<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="7" y1="17" x2="17" y2="7"/><polyline points="7 7 17 7 17 17"/></svg>';
+
+      function parseCnNum(s) {
+        var map = { '零':0,'一':1,'二':2,'三':3,'四':4,'五':5,'六':6,'七':7,'八':8,'九':9 };
+        if (s === '十') return 10;
+        var idx = s.indexOf('十');
+        if (idx !== -1) {
+          var left = idx === 0 ? 1 : (map[s.slice(0, idx)] || 0);
+          var right = idx === s.length - 1 ? 0 : (map[s.slice(idx + 1)] || 0);
+          return left * 10 + right;
+        }
+        var n = 0;
+        for (var i = 0; i < s.length; i++) n = n * 10 + (map[s[i]] || 0);
+        return n;
+      }
+
+      function extractVolOrder(rep) {
+        var t = (rep.zhTitle || '') + ' ' + (rep.enTitle || '') + ' ' + (rep.file || '');
+        var m = t.match(/第\s*(\d+)\s*卷|Vol\.?\s*(\d+)/i);
+        if (m) return parseInt(m[1] || m[2], 10);
+        var cm = (rep.zhTitle || '').match(/第([一二三四五六七八九十零]+)卷/);
+        if (cm) return parseCnNum(cm[1]);
+        return 9999;
+      }
+
+      if (state.company === 'apple' && !COMPANIES.some(function (c) { return c.id === 'apple'; })) {
+        state.company = 'jobs';
+      }
+      if (!COMPANIES.some(function (c) { return c.id === state.company; })) {
+        state.company = 'google';
+      }
+
+      function applyThemeLang() {
+        document.documentElement.setAttribute('data-theme', state.theme);
+        document.documentElement.setAttribute('data-accent', state.accent);
+        document.documentElement.setAttribute('data-radius', state.radius);
+        document.documentElement.setAttribute('lang', state.lang === 'en' ? 'en' : 'zh-CN');
+        document.documentElement.setAttribute('data-lang', state.lang);
+        safeSet('anan_lang', state.lang);
+        safeSet('anan_theme', state.theme);
+      }
+
+      function renderTile(r, isEn, isFeatured) {
+        var title = isEn ? (r.enTitle || r.zhTitle) : r.zhTitle;
+        var cat = isEn ? r.enCat : r.zhCat;
+        var tag = isFeatured
+          ? '<span class="md-badge md-badge-primary">' + (isEn ? '★ Featured' : '★ 特别推荐') + '</span>'
+          : (r.isNew ? '<span class="md-badge md-badge-success">' + (isEn ? '+New' : '新增') + '</span>' : '');
+        return '<a class="md-tile-card' + (isFeatured ? ' md-tile-card--featured' : '') + '" href="' + r.href + '">' +
+          '<div class="md-tile-preview">' +
+            '<div class="md-tile-head-row">' +
+              '<span class="md-badge md-badge-surface font-mono">' + r.file.replace('.html', '') + '</span>' +
+              tag +
+            '</div>' +
+            '<div class="md-tile-name">' + title + '</div>' +
+          '</div>' +
+          '<hr class="md-divider md-divider--middle-inset" />' +
+          '<div class="md-tile-footer">' +
+            '<span>' + cat + '</span>' +
+            '<span class="md-tile-arrow" aria-hidden="true">' + ARROW_SVG + '</span>' +
+          '</div>' +
+        '</a>';
+      }
+
+      function render() {
+        var isEn = state.lang === 'en';
+        var co = COMPANIES.find(function (c) { return c.id === state.company; }) || COMPANIES[0];
+        var coAll = UPLOADED_HTML.filter(function (r) { return r.company === co.id; });
+        var activeCat = state.cat || 'all';
+        var list = activeCat === 'all'
+          ? coAll
+          : coAll.filter(function (r) { return r.cats.indexOf(activeCat) !== -1; });
+        var featList = list.filter(function (r) { return r.featured; });
+        var restList = list.filter(function (r) { return !r.featured; });
+
+        document.title = (isEn ? co.en + ' · Archive' : co.zh + ' · 研报档案') + ' | MaterialAnan';
+        document.getElementById('crumb-blocks').textContent = isEn ? 'Library' : '研报库';
+        document.getElementById('crumb-company').textContent = isEn ? co.en : co.zh;
+        document.getElementById('co-title').textContent = isEn ? co.en : co.zh;
+        document.getElementById('co-sub').textContent = isEn ? co.subEn : co.subZh;
+        document.getElementById('cat-eyebrow-label').textContent = isEn ? 'Filter by Research Dimension' : '按研究维度筛选';
+
+        document.getElementById('company-pills').innerHTML = CATS_LIST.map(function (c) {
+          var cnt = c.id === 'all'
+            ? coAll.length
+            : coAll.filter(function (r) { return r.cats.indexOf(c.id) !== -1; }).length;
+          var isAct = activeCat === c.id;
+          var label = isEn ? c.en : c.zh;
+          var style = (cnt === 0 && c.id !== 'all') ? ' style="opacity:0.45;"' : '';
+          return '<button type="button" class="md-chip' + (isAct ? ' is-selected' : '') + '" data-cat="' + c.id + '" role="tab" aria-selected="' + isAct + '"' + style + '>' +
+            '<span class="md-chip-check">' + CHECK_SVG + '</span>' +
+            '<span>' + label + '</span>' +
+            '<span class="md-chip-badge">' + cnt + '</span>' +
+          '</button>';
+        }).join('');
+
+        var featSec = document.getElementById('featured-section');
+        var featDiv = document.getElementById('featured-divider');
+        if (featList.length > 0) {
+          featSec.style.display = '';
+          featDiv.style.display = '';
+          document.getElementById('featured-heading').textContent = isEn ? 'Featured Picks' : '特别推荐';
+          document.getElementById('featured-badge').textContent = isEn ? '★ Interactive Hub' : '★ 全景交互中枢';
+          document.getElementById('featured-desc').textContent = isEn
+            ? 'Interactive multi-product / multi-executive hub switchers with live chart re-rendering.'
+            : '内置多产品 / 多高管全景切换中枢，可一键切换子专题并实时重绘全部图表。';
+          document.getElementById('featured-count').textContent = isEn
+            ? featList.length + ' Featured'
+            : featList.length + ' 份特别推荐';
+          document.getElementById('featured-grid').innerHTML = featList.map(function (r) { return renderTile(r, isEn, true); }).join('');
+        } else {
+          featSec.style.display = 'none';
+          featDiv.style.display = 'none';
+        }
+
+        var seriesOrder = [];
+        var seriesGroups = {};
+        coAll.forEach(function (r) {
+          if (!r.seriesId) return;
+          if (!seriesGroups[r.seriesId]) {
+            seriesGroups[r.seriesId] = { id: r.seriesId, zh: r.seriesZh || r.seriesId, en: r.seriesEn || r.seriesId, items: [] };
+            seriesOrder.push(r.seriesId);
+          }
+        });
+        var hasMultiSeries = seriesOrder.length > 1;
+        var seriesMount = document.getElementById('series-sections-mount');
+        var allSec = document.getElementById('all-reports-section');
+        var allDiv = document.getElementById('all-reports-divider');
+
+        if (hasMultiSeries && restList.length > 0) {
+          allSec.style.display = 'none';
+          allDiv.style.display = 'none';
+          restList.forEach(function (r) {
+            var sid = r.seriesId || seriesOrder[0];
+            if (seriesGroups[sid]) seriesGroups[sid].items.push(r);
+          });
+          var displayOrder = seriesOrder.slice().sort(function (a, b) {
+            if (a === 'duan-xueqiu') return -1;
+            if (b === 'duan-xueqiu') return 1;
+            return 0;
+          });
+          seriesMount.innerHTML = displayOrder.map(function (sid) {
+            var grp = seriesGroups[sid];
+            if (!grp || !grp.items.length) return '';
+            grp.items.sort(function (a, b) {
+              var oa = extractVolOrder(a), ob = extractVolOrder(b);
+              if (oa !== ob) return oa - ob;
+              return (a.file || '').localeCompare(b.file || '');
+            });
+            var desc = sid === 'duan-xueqiu'
+              ? (isEn ? 'Standalone Xueqiu dialogues, Q&A deep-dives, and portfolio breakdowns.' : '段永平雪球互动对话、案例深度拆解与持仓专题合集。')
+              : (isEn ? 'Chronological archive volumes sorted in series order.' : '按卷次整理收录的经典语录全集，点击卡片直达对应分卷。');
+            var cntTxt = isEn ? (grp.items.length + (grp.items.length === 1 ? ' Report' : ' Reports')) : (grp.items.length + ' 份研报');
+            return '<div class="md-container"><hr class="md-divider md-divider--full" /></div>' +
+              '<section class="md-section" data-series-section="' + sid + '">' +
+                '<div class="md-container">' +
+                  '<div class="md-section-head">' +
+                    '<div><h2 class="md-headline-medium">' + (isEn ? grp.en : grp.zh) + '</h2><p class="md-body-medium" style="margin-top:4px;">' + desc + '</p></div>' +
+                    '<span class="md-badge md-badge-secondary font-mono">' + cntTxt + '</span>' +
+                  '</div>' +
+                  '<div class="md-tiles-grid">' + grp.items.map(function (r) { return renderTile(r, isEn, false); }).join('') + '</div>' +
+                '</div>' +
+              '</section>';
+          }).join('');
+        } else {
+          seriesMount.innerHTML = '';
+          if (restList.length > 0 || featList.length === 0) {
+            allSec.style.display = '';
+            allDiv.style.display = '';
+            document.getElementById('list-heading').textContent = featList.length > 0
+              ? (isEn ? 'More Uploaded Reports' : '更多已上传研报')
+              : (isEn ? 'Uploaded Interactive Reports' : '已上传交互式研报页面');
+            document.getElementById('list-desc').textContent = isEn
+              ? 'Click any card to open the complete uploaded HTML report.'
+              : '点击任意卡片直接打开对应的完整交互式 HTML 研报文件。';
+            document.getElementById('list-count').textContent = isEn
+              ? restList.length + (restList.length === 1 ? ' Report' : ' Reports')
+              : restList.length + ' 份研报';
+            document.getElementById('reports-grid').innerHTML = restList.length
+              ? restList.map(function (r) { return renderTile(r, isEn, false); }).join('')
+              : '<div class="md-card md-card-outlined" style="grid-column:1/-1;padding:36px 16px;text-align:center;color:var(--md-sys-color-on-surface-variant);">' +
+                (isEn ? 'No reports under this dimension for this entity yet.' : '该研究维度下暂无此主体的已上传研报。') + '</div>';
+          } else {
+            allSec.style.display = 'none';
+            allDiv.style.display = 'none';
+          }
+        }
+      }
+
+      document.addEventListener('click', function (e) {
+        var btn = e.target.closest('[data-cat]');
+        if (!btn) return;
+        state.cat = btn.getAttribute('data-cat') || 'all';
+        render();
+      });
+
+      window.addEventListener('anan:langchange', function (e) {
+        state.lang = (e.detail && e.detail.lang) || 'zh';
+        applyThemeLang();
+        render();
+      });
+      window.addEventListener('anan:themechange', function (e) {
+        state.theme = (e.detail && e.detail.theme) || 'light';
+        applyThemeLang();
+      });
+
+      applyThemeLang();
+      render();
+    })();
+  </script>
+</body>
+</html>

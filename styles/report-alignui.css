@@ -1,0 +1,20 @@
+/* ==========================================================================
+   Material Design 3 (M3) Report Enhancement Override
+   Replaces legacy report-alignui.css for Altria, Google 20 Execs & On Holding
+   so all 419 reports render in pure Material Design 3 without Swiss hairlines.
+   ========================================================================== */
+
+html.is-embedded .mui-appbar,
+html.is-embedded header#anan-site-header {
+  display: none !important;
+}
+
+.anan-pro-ruler,
+.anan-report-footer {
+  display: none !important;
+}
+
+.layout-shell {
+  border-left: none !important;
+  border-right: none !important;
+}
