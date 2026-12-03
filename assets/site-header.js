@@ -1,0 +1,1090 @@
+/* ==========================================================================
+   MaterialAnan · Material Design 3 Unified Top App Bar, Navigation Drawer,
+   Search View, Report Series Grid & M3 Footer Script
+   Zero-flicker synchronous mount across Portal pages and all 419 Reports.
+   ========================================================================== */
+(function () {
+  var host = document.getElementById('anan-site-header');
+  if (!host || host.getAttribute('data-sh-ready') === '1') return;
+  host.setAttribute('data-sh-ready', '1');
+
+  var path = (window.location.pathname || '').replace(/\\/g, '/');
+  var inReports = path.indexOf('/reports/') !== -1;
+  var base = inReports ? '../' : './';
+  var isReport = host.getAttribute('data-page-type') === 'report' || host.classList.contains('mui-appbar');
+
+  function safeGet(k, fb) { try { return window.localStorage.getItem(k) || fb; } catch (e) { return fb; } }
+  function safeSet(k, v) { try { window.localStorage.setItem(k, v); } catch (e) {} }
+
+  var isPreview = /[?&]preview=1\b/.test(window.location.search || '');
+  if (isReport) {
+    document.documentElement.classList.add('sh-is-report');
+  }
+  if (isPreview) {
+    document.documentElement.classList.add('sh-preview-mode');
+    document.documentElement.setAttribute('data-sidebar-collapsed', '1');
+    if (document.body) document.body.classList.add('sidebar-collapsed');
+  }
+
+  var urlParams = (function () {
+    try { return new URLSearchParams(window.location.search || ''); } catch (e) { return null; }
+  })();
+  var qTheme = urlParams ? urlParams.get('theme') : null;
+  var qLang = urlParams ? urlParams.get('lang') : null;
+  var qAccent = urlParams ? urlParams.get('accent') : null;
+  var qRadius = urlParams ? urlParams.get('radius') : null;
+
+  var desiredTheme = (qTheme === 'dark' || qTheme === 'light' || qTheme === 'paper')
+    ? qTheme
+    : safeGet('anan_theme', '');
+  var desiredLang = (qLang === 'en' || qLang === 'zh')
+    ? qLang
+    : safeGet('anan_lang', '');
+  var desiredAccent = (['blue', 'green', 'orange', 'teal', 'neutral'].indexOf(qAccent) !== -1)
+    ? qAccent
+    : safeGet('anan_accent', '');
+  var desiredRadius = (['small', 'medium', 'large'].indexOf(qRadius) !== -1)
+    ? qRadius
+    : safeGet('anan_radius', '');
+
+  if (desiredTheme === 'dark' || desiredTheme === 'light' || desiredTheme === 'paper') {
+    document.documentElement.setAttribute('data-theme', desiredTheme);
+  }
+  if (desiredAccent) {
+    document.documentElement.setAttribute('data-accent', desiredAccent);
+  }
+  if (desiredRadius) {
+    document.documentElement.setAttribute('data-radius', desiredRadius);
+  }
+  if (desiredLang === 'en' || desiredLang === 'zh') {
+    document.documentElement.setAttribute('lang', desiredLang === 'en' ? 'en' : 'zh-CN');
+    document.documentElement.setAttribute('data-lang', desiredLang);
+  }
+
+  function isEn() {
+    var dl = (document.documentElement.getAttribute('data-lang') || '').toLowerCase();
+    if (dl === 'en') return true;
+    if (dl === 'zh') return false;
+    var l = (document.documentElement.getAttribute('lang') || safeGet('anan_lang', 'zh')).toLowerCase();
+    return l.indexOf('en') === 0;
+  }
+
+  function isDark() {
+    return (document.documentElement.getAttribute('data-theme') || 'light') === 'dark';
+  }
+
+  /* Material Symbols-style clean 24dp SVG icons */
+  var MOON_SVG = '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg>';
+  var SUN_SVG = '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"/></svg>';
+  var LOGO_SVG = '<svg width="20" height="20" viewBox="0 0 24 24" fill="none"><rect x="3" y="3" width="8" height="18" rx="3" fill="currentColor"/><rect x="13" y="3" width="8" height="10" rx="3" fill="currentColor" opacity="0.65"/><circle cx="17" cy="17.5" r="3.5" fill="currentColor"/></svg>';
+  var CHEV_SVG = '<svg class="sh-chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"/></svg>';
+  var ARROW_NE = '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><line x1="7" y1="17" x2="17" y2="7"/><polyline points="7 7 17 7 17 17"/></svg>';
+  var SEARCH_SVG = '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>';
+  var MENU_SVG = '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><line x1="4" y1="7" x2="20" y2="7"/><line x1="4" y1="12" x2="20" y2="12"/><line x1="4" y1="17" x2="20" y2="17"/></svg>';
+
+  var curFile = path.split('/').pop() || 'index.html';
+  var activeHome = (curFile === '' || curFile === 'index.html') ? ' is-active' : '';
+  var activeBlocks = (curFile === 'blocks.html') ? ' is-active' : '';
+  var activeCompany = (curFile === 'google-executives.html') ? ' is-active' : '';
+
+  var sidebarBtnHtml = isReport
+    ? '<button type="button" id="sidebarToggleBtn" class="mui-icon-btn" aria-label="切换目录侧边栏" title="展开/收起章节目录">' + MENU_SVG + '</button>'
+    : '';
+
+  var searchHtml = '<button type="button" class="sh-search-pill" id="sh-open-search">' +
+      '<span style="display:inline-flex;align-items:center;gap:8px;">' + SEARCH_SVG + '<span data-sh-zh="搜索研报、公司…" data-sh-en="Search reports…">搜索研报、公司…</span></span>' +
+      '<span class="sh-kbd">/</span>' +
+    '</button>';
+
+  var langHtml = isReport
+    ? '<div id="langSwitchGroup" class="mui-lang-switch" role="group" aria-label="语言切换">' +
+        '<button type="button" id="langZhBtn" class="mui-lang-btn active" data-lang="zh" aria-pressed="true">中</button>' +
+        '<button type="button" id="langEnBtn" class="mui-lang-btn" data-lang="en" aria-pressed="false">EN</button>' +
+      '</div>'
+    : '<button type="button" class="sh-lang-btn" id="sh-lang-toggle" aria-label="中英文切换">EN</button>';
+
+  var compatStubs = isReport
+    ? '<div style="display:none;" aria-hidden="true">' +
+        '<input type="search" id="quickJumpInput" autocomplete="off" /><div id="quickJumpPopover"></div>' +
+        '<button type="button" id="appbarThemeBtn"><span id="appbarThemeIcon"></span><span id="appbarThemeLabel"></span></button>' +
+        '<button type="button" id="appbarDensityBtn"></button>' +
+        '<span id="appbarMonogram"></span><span id="appbarCrumbCurrent"></span>' +
+        '<span id="appbarBadgePlatform"></span><span id="appbarBadgeStatus"></span>' +
+      '</div>'
+    : '';
+
+  host.innerHTML = '' +
+    '<div class="sh-inner">' +
+      '<div class="sh-left">' +
+        sidebarBtnHtml +
+        '<a href="' + base + 'index.html" class="sh-brand">' +
+          '<span class="sh-brand-mark" aria-hidden="true">' + LOGO_SVG + '</span>' +
+          '<span class="sh-brand-name brand-name" data-sh-zh="王安安" data-sh-en="Anan">王安安</span>' +
+          '<span class="sh-brand-m3-tag">M3</span>' +
+        '</a>' +
+      '</div>' +
+
+      '<nav class="sh-nav" aria-label="主导航">' +
+        '<a href="' + base + 'index.html" class="sh-nav-link' + activeHome + '" data-sh-zh="首页" data-sh-en="Home">首页</a>' +
+        '<div class="sh-nav-item">' +
+          '<button type="button" class="sh-nav-link" data-sh-dd>' +
+            '<span data-sh-zh="研究专栏" data-sh-en="Research">研究专栏</span>' + CHEV_SVG +
+          '</button>' +
+          '<div class="sh-dropdown">' +
+            '<a href="' + base + 'reports/drv_google_09.html" class="sh-dd-item">' +
+              '<span class="sh-dd-icon"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16z"/></svg></span>' +
+              '<span class="sh-dd-text"><span class="sh-dd-title" data-sh-zh="公司与产品拆解" data-sh-en="Company &amp; Products">公司与产品拆解</span><span class="sh-dd-desc" data-sh-zh="Google 12 大核心产品商业中枢 · 昂跑 11 大爆款" data-sh-en="Google 12 core products hub &amp; On Holding 11 SKUs">Google 12 大核心产品商业中枢 · 昂跑 11 大爆款</span></span>' +
+            '</a>' +
+            '<a href="' + base + 'reports/Google_20_Senior_Executives.single.html" class="sh-dd-item">' +
+              '<span class="sh-dd-icon"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg></span>' +
+              '<span class="sh-dd-text"><span class="sh-dd-title" data-sh-zh="高管全景图谱" data-sh-en="Executive Power Map">高管全景图谱</span><span class="sh-dd-desc" data-sh-zh="Alphabet 20 大高管 · SpaceX 20 位领袖权力版图" data-sh-en="Alphabet 20 senior executives &amp; SpaceX leadership map">Alphabet 20 大高管 · SpaceX 20 位领袖权力版图</span></span>' +
+            '</a>' +
+            '<a href="' + base + 'reports/Altria_Corporate_Culture_Analysis.html" class="sh-dd-item">' +
+              '<span class="sh-dd-icon"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/></svg></span>' +
+              '<span class="sh-dd-text"><span class="sh-dd-title" data-sh-zh="企业文化与组织" data-sh-en="Culture &amp; Org">企业文化与组织</span><span class="sh-dd-desc" data-sh-zh="奥驰亚 5,900 人极简中台与巴菲特 48 家公司" data-sh-en="Altria 5,900-staff lean hub &amp; Buffett 48 holdings">奥驰亚 5,900 人极简中台与巴菲特 48 家公司</span></span>' +
+            '</a>' +
+            '<a href="' + base + 'reports/steve_jobs_1955_2011_15.html" class="sh-dd-item">' +
+              '<span class="sh-dd-icon"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M12 2L2 7l10 5 10-5-10-5z"/><path d="M2 17l10 5 10-5M2 12l10 5 10-5"/></svg></span>' +
+              '<span class="sh-dd-text"><span class="sh-dd-title" data-sh-zh="领袖与投资大师档案" data-sh-en="Founders &amp; Investors">领袖与投资大师档案</span><span class="sh-dd-desc" data-sh-zh="乔布斯全栈闭环、巴菲特、芒格、段永平深度专论" data-sh-en="Jobs monograph, Buffett, Munger &amp; Duan Yongping">乔布斯全栈闭环、巴菲特、芒格、段永平深度专论</span></span>' +
+            '</a>' +
+          '</div>' +
+        '</div>' +
+
+        '<a href="' + base + 'blocks.html" class="sh-nav-link' + activeBlocks + '" data-sh-zh="研报库" data-sh-en="Library">研报库</a>' +
+        '<a href="' + base + 'google-executives.html?company=google" class="sh-nav-link' + activeCompany + '" data-sh-zh="公司档案" data-sh-en="Companies">公司档案</a>' +
+
+        '<div class="sh-nav-item">' +
+          '<button type="button" class="sh-nav-link" data-sh-dd>' +
+            '<span data-sh-zh="更多档案" data-sh-en="Archive">更多档案</span>' + CHEV_SVG +
+          '</button>' +
+          '<div class="sh-dropdown">' +
+            '<a href="' + base + 'blocks.html?cat=fin" class="sh-dd-item">' +
+              '<span class="sh-dd-icon"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><polyline points="22 12 18 12 15 21 9 3 6 12 2 12"/></svg></span>' +
+              '<span class="sh-dd-text"><span class="sh-dd-title" data-sh-zh="财报分析深度全集" data-sh-en="Financial Analysis Hub">财报分析深度全集</span><span class="sh-dd-desc" data-sh-zh="直达 75 份财报拆解与自由现金流估值页面" data-sh-en="75 uploaded financial &amp; FCF valuation breakdowns">直达 75 份财报拆解与自由现金流估值页面</span></span>' +
+            '</a>' +
+            '<a href="' + base + 'reports/drv_cost_01.html" class="sh-dd-item">' +
+              '<span class="sh-dd-icon"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="3" y="3" width="18" height="18" rx="2"/><path d="M9 3v18M9 12h12"/></svg></span>' +
+              '<span class="sh-dd-text"><span class="sh-dd-title" data-sh-zh="Costco FY2026 财报拆解" data-sh-en="Costco FY2026 Deep Dive">Costco FY2026 财报拆解</span><span class="sh-dd-desc" data-sh-zh="$303.15B 全产品与服务 12 大板块深度研报中枢" data-sh-en="$303.15B 12-segment financial &amp; product hub">$303.15B 全产品与服务 12 大板块深度研报中枢</span></span>' +
+            '</a>' +
+            '<a href="' + base + 'index.html#customizer-section" class="sh-dd-item">' +
+              '<span class="sh-dd-icon"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><line x1="3" y1="12" x2="21" y2="12"/><circle cx="8" cy="7" r="2"/><circle cx="16" cy="17" r="2"/></svg></span>' +
+              '<span class="sh-dd-text"><span class="sh-dd-title" data-sh-zh="M3 Divider 规范与主题工坊" data-sh-en="M3 Divider Specs &amp; Studio">M3 Divider 规范与主题工坊</span><span class="sh-dd-desc" data-sh-zh="实时切换动态配色、表面层级与 M3 分割线规范" data-sh-en="Live Material 3 color seeds, surfaces &amp; divider specs">实时切换动态配色、表面层级与 M3 分割线规范</span></span>' +
+            '</a>' +
+          '</div>' +
+        '</div>' +
+      '</nav>' +
+
+      '<div class="sh-actions">' +
+        searchHtml +
+        langHtml +
+        '<button type="button" class="sh-theme-btn" id="sh-theme-toggle" aria-label="切换明暗主题" title="切换明暗主题">' + MOON_SVG + '</button>' +
+        '<button type="button" class="sh-mobile-btn" id="sh-mobile-search" aria-label="搜索研报">' + SEARCH_SVG + '</button>' +
+        '<button type="button" class="sh-mobile-btn" id="sh-menu-open" aria-label="打开导航抽屉">' + MENU_SVG + '</button>' +
+      '</div>' +
+    '</div>' +
+    compatStubs;
+
+  function mountOverlays() {
+    var rows = [
+      [base + 'index.html', '首页', 'Home', '<path d="M3 10.5L12 3l9 7.5V20a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1v-9.5z"/>'],
+      [base + 'blocks.html', '全部研报库 (419)', 'Research Library (419)', '<rect x="3" y="3" width="18" height="18" rx="2"/><path d="M9 3v18M9 12h12"/>'],
+      [base + 'google-executives.html?company=google', '公司与大师档案 (87)', 'Company Archives (87)', '<circle cx="9" cy="8" r="3.5"/><path d="M2.5 20a6.5 6.5 0 0 1 13 0"/><path d="M16 4.5a3.5 3.5 0 0 1 0 7M18 14.5a6.5 6.5 0 0 1 3.5 5.5"/>'],
+      null,
+      [base + 'reports/drv_google_09.html', '谷歌 12 款核心产品中枢', 'Google 12 Products Hub', '<rect x="3" y="4" width="18" height="16" rx="2"/><line x1="12" y1="4" x2="12" y2="20"/>'],
+      [base + 'reports/Google_20_Senior_Executives.single.html', '谷歌 20 大高管图谱', 'Google 20 Executives', '<path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/>'],
+      [base + 'reports/On_11_Blockbuster_Products.html', '昂跑 11 大爆款拆解', 'On Holding 11 Products', '<path d="M21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16z"/>'],
+      [base + 'reports/Altria_Corporate_Culture_Analysis.html', '奥驰亚企业文化', 'Altria Culture', '<rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/>'],
+      [base + 'reports/steve_jobs_1955_2011_15.html', '史蒂夫·乔布斯专论', 'Steve Jobs Monograph', '<path d="M12 2 2 7l10 5 10-5-10-5z"/><path d="m2 17 10 5 10-5M2 12l10 5 10-5"/>'],
+      [base + 'reports/drv_cost_01.html', 'Costco FY2026 财报', 'Costco FY2026 Report', '<polyline points="22 12 18 12 15 21 9 3 6 12 2 12"/>']
+    ];
+
+    var fsScrim = document.createElement('div');
+    fsScrim.className = 'sh-fs-scrim';
+    fsScrim.id = 'sh-fs-scrim';
+    document.body.appendChild(fsScrim);
+
+    var fsMenu = document.createElement('div');
+    fsMenu.className = 'sh-fs-menu';
+    fsMenu.id = 'sh-fs-menu';
+    fsMenu.setAttribute('role', 'dialog');
+    fsMenu.setAttribute('aria-modal', 'true');
+    fsMenu.setAttribute('aria-hidden', 'true');
+    fsMenu.innerHTML = '' +
+      '<div class="sh-fs-top">' +
+        '<a href="' + base + 'index.html" class="sh-brand">' +
+          '<span class="sh-brand-mark" aria-hidden="true">' + LOGO_SVG + '</span>' +
+          '<span class="sh-brand-name brand-name" data-sh-zh="王安安" data-sh-en="Anan">王安安</span>' +
+        '</a>' +
+        '<div class="sh-fs-top-right">' +
+          '<button type="button" class="sh-lang-btn" id="sh-fs-lang-toggle">EN</button>' +
+          '<button type="button" class="sh-theme-btn" id="sh-fs-theme-toggle" aria-label="切换明暗主题">' + MOON_SVG + '</button>' +
+          '<button type="button" class="sh-fs-close" id="sh-menu-close" aria-label="关闭导航抽屉">' +
+            '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><line x1="6" y1="6" x2="18" y2="18"/><line x1="18" y1="6" x2="6" y2="18"/></svg>' +
+          '</button>' +
+        '</div>' +
+      '</div>' +
+      '<div class="sh-fs-body">' +
+        '<div class="sh-fs-subheader" data-sh-zh="主导航" data-sh-en="Navigation">主导航</div>' +
+        rows.map(function (r) {
+          if (!r) {
+            return '<div class="sh-fs-divider" role="separator"></div>' +
+              '<div class="sh-fs-subheader" data-sh-zh="精选交互研报" data-sh-en="Featured Monographs">精选交互研报</div>';
+          }
+          return '<a href="' + r[0] + '" class="sh-fs-row">' +
+            '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">' + r[3] + '</svg>' +
+            '<span data-sh-zh="' + r[1] + '" data-sh-en="' + r[2] + '">' + r[1] + '</span>' +
+            ARROW_NE +
+          '</a>';
+        }).join('') +
+      '</div>' +
+      '<div class="sh-fs-foot">' +
+        '<a href="https://github.com/antuotuo3000/MaterialAnan" target="_blank" rel="noopener" aria-label="GitHub" class="sh-fs-gh">' +
+          '<svg width="20" height="20" viewBox="0 0 24 24"><path d="M12 2a10 10 0 0 0-3.16 19.49c.5.09.68-.22.68-.48v-1.7c-2.78.6-3.37-1.34-3.37-1.34-.45-1.16-1.11-1.47-1.11-1.47-.91-.62.07-.61.07-.61 1-.07 1.53 1.03 1.53 1.03.89 1.53 2.34 1.09 2.91.83.09-.65.35-1.09.63-1.34-2.22-.25-4.55-1.11-4.55-4.94 0-1.09.39-1.98 1.03-2.68-.1-.25-.45-1.27.1-2.64 0 0 .84-.27 2.75 1.02a9.5 9.5 0 0 1 5 0c1.91-1.29 2.75-1.02 2.75-1.02.55 1.37.2 2.39.1 2.64.64.7 1.03 1.59 1.03 2.68 0 3.84-2.34 4.69-4.57 4.94.36.31.68.92.68 1.85v2.74c0 .27.18.58.69.48A10 10 0 0 0 12 2z" fill="currentColor"/></svg>' +
+        '</a>' +
+        '<p class="sh-fs-copy">© 2026 王安安数据中心 · Material 3</p>' +
+      '</div>';
+    document.body.appendChild(fsMenu);
+
+    var FALLBACK_ITEMS = [
+      { zh: '史蒂夫·乔布斯 (1955–2011) 深度商业研究报告', en: 'Steve Jobs (1955–2011) Strategic Monograph', sub: 'Apple · steve_jobs_1955_2011_15.html', kw: 'apple aapl jobs 苹果 乔布斯', href: base + 'reports/steve_jobs_1955_2011_15.html' },
+      { zh: 'Alphabet & Google 20 大核心高管全景研报', en: 'Alphabet & Google 20 Senior Executives', sub: 'Google · Google_20_Senior_Executives.single.html', kw: 'google googl alphabet 谷歌 高管', href: base + 'reports/Google_20_Senior_Executives.single.html' },
+      { zh: '昂跑 On Holding 11 大核心爆款产品研报', en: 'On Holding 11 Blockbuster Products', sub: 'On Holding · On_11_Blockbuster_Products.html', kw: 'on onon 昂跑 产品 爆款', href: base + 'reports/On_11_Blockbuster_Products.html' },
+      { zh: '奥驰亚 Altria 企业文化与组织架构研报', en: 'Altria Corporate Culture & Organization', sub: 'Altria · Altria_Corporate_Culture_Analysis.html', kw: 'altria mo 奥驰亚 文化 股息', href: base + 'reports/Altria_Corporate_Culture_Analysis.html' },
+      { zh: '研报库 · 全部研究分类与公司/名人模块', en: 'Research Library · All Categories & Entities', sub: 'blocks.html', kw: 'blocks 研报库 分类 公司', href: base + 'blocks.html' }
+    ];
+
+    function getSearchItems() {
+      var cat = window.ANAN_REPORTS_CATALOG;
+      if (cat && Array.isArray(cat.reports) && cat.reports.length) {
+        var entityMap = {};
+        (cat.entities || []).forEach(function (e) { entityMap[e.id] = e; });
+        var list = cat.reports.map(function (r) {
+          var ent = entityMap[r.entity] || {};
+          return {
+            zh: r.zhTitle,
+            en: r.enTitle,
+            sub: (ent.zh || r.entity) + ' · ' + r.file,
+            kw: (ent.zh || '') + ' ' + (ent.en || '') + ' ' + (ent.ticker || '') + ' ' + r.entity + ' ' + r.file,
+            href: base + 'reports/' + r.file
+          };
+        });
+        list.push({ zh: '研报库 · 全部研究分类与公司/名人模块', en: 'Research Library · All Categories & Entities', sub: 'blocks.html', kw: 'blocks 研报库', href: base + 'blocks.html' });
+        return list;
+      }
+      return FALLBACK_ITEMS;
+    }
+
+    var cmdBack = document.createElement('div');
+    cmdBack.className = 'sh-cmd-backdrop';
+    cmdBack.id = 'sh-cmd-backdrop';
+    cmdBack.setAttribute('role', 'dialog');
+    cmdBack.setAttribute('aria-modal', 'true');
+    cmdBack.innerHTML = '' +
+      '<div class="sh-cmd-dialog">' +
+        '<div class="sh-cmd-bar">' +
+          SEARCH_SVG +
+          '<input type="search" id="sh-cmd-input" class="sh-cmd-input" placeholder="搜索研报、公司、投资大师…" autocomplete="off" />' +
+          '<button type="button" class="sh-cmd-close" id="sh-cmd-close">取消</button>' +
+        '</div>' +
+        '<div class="sh-cmd-list" id="sh-cmd-list"></div>' +
+      '</div>';
+    document.body.appendChild(cmdBack);
+
+    function collectPageChapters() {
+      if (!isReport) return [];
+      var out = [];
+      document.querySelectorAll('#tocNavList a[href^="#"]').forEach(function (a) {
+        var text = (a.textContent || '').replace(/\s+/g, ' ').trim();
+        var href = a.getAttribute('href');
+        if (text && href) out.push({ text: text, href: href });
+      });
+      return out;
+    }
+
+    function renderSearch(q) {
+      var en = isEn();
+      var term = (q || '').trim().toLowerCase();
+      var listEl = document.getElementById('sh-cmd-list');
+      if (!listEl) return;
+
+      var html = '';
+      var chapters = collectPageChapters().filter(function (c) {
+        return !term || c.text.toLowerCase().indexOf(term) !== -1;
+      });
+      if (chapters.length) {
+        html += '<div class="sh-cmd-group">' + (en ? 'Current Report Chapters' : '本报告章节目录') + '</div>';
+        html += chapters.map(function (c) {
+          return '<a class="sh-cmd-item" data-sh-anchor="1" href="' + c.href + '"><span>' + c.text + '</span>' + ARROW_NE + '</a>';
+        }).join('');
+      }
+
+      var items = getSearchItems();
+      var hits = items.filter(function (it) {
+        if (!term) return true;
+        return (it.zh + ' ' + it.en + ' ' + it.kw + ' ' + it.sub).toLowerCase().indexOf(term) !== -1;
+      }).slice(0, term ? 30 : 12);
+      if (hits.length) {
+        html += '<div class="sh-cmd-group">' + (en ? 'Research Archive (419 Reports)' : '已收录研报与导航 (419 份)') + '</div>';
+        html += hits.map(function (it) {
+          return '<a class="sh-cmd-item" href="' + it.href + '"><span>' + (en ? it.en : it.zh) + '<small>' + it.sub + '</small></span>' + ARROW_NE + '</a>';
+        }).join('');
+      }
+
+      if (!html) {
+        html = '<div style="padding:24px;text-align:center;color:var(--sh-on-surface-variant);font-size:.875rem;">' + (en ? 'No matching reports found.' : '未找到匹配研报或章节') + '</div>';
+      }
+      listEl.innerHTML = html;
+    }
+
+    function setSearch(open) {
+      cmdBack.classList.toggle('is-open', open);
+      document.body.style.overflow = open ? 'hidden' : '';
+      if (open) {
+        var inp = document.getElementById('sh-cmd-input');
+        if (inp) {
+          inp.placeholder = isEn() ? 'Search 419 reports, companies, investors…' : '搜索 419 份研报、公司、投资大师…';
+          inp.value = '';
+          renderSearch('');
+          setTimeout(function () { inp.focus(); }, 40);
+        }
+        var cls = document.getElementById('sh-cmd-close');
+        if (cls) cls.textContent = isEn() ? 'Close' : '取消';
+      }
+    }
+
+    function setMenu(open) {
+      fsMenu.classList.toggle('is-open', open);
+      fsScrim.classList.toggle('is-open', open);
+      fsMenu.setAttribute('aria-hidden', String(!open));
+      document.body.style.overflow = open ? 'hidden' : '';
+    }
+
+    function syncUI() {
+      var en = isEn();
+      document.querySelectorAll('[data-sh-zh]').forEach(function (el) {
+        el.textContent = en ? el.getAttribute('data-sh-en') : el.getAttribute('data-sh-zh');
+      });
+      var zhB = document.getElementById('langZhBtn');
+      var enB = document.getElementById('langEnBtn');
+      if (zhB) {
+        zhB.textContent = '中';
+        zhB.classList.toggle('active', !en);
+      }
+      if (enB) {
+        enB.textContent = 'EN';
+        enB.classList.toggle('active', en);
+      }
+
+      var label = en ? '中' : 'EN';
+      var lBtn = document.getElementById('sh-lang-toggle');
+      var fsLBtn = document.getElementById('sh-fs-lang-toggle');
+      if (lBtn) lBtn.textContent = label;
+      if (fsLBtn) fsLBtn.textContent = label;
+
+      var tBtn = document.getElementById('sh-theme-toggle');
+      var fsTBtn = document.getElementById('sh-fs-theme-toggle');
+      var themeIcon = isDark() ? SUN_SVG : MOON_SVG;
+      if (tBtn) tBtn.innerHTML = themeIcon;
+      if (fsTBtn) fsTBtn.innerHTML = themeIcon;
+    }
+
+    var userInteracted = false;
+    var suppressLangClick = false;
+
+    function applyLangState(next, persist) {
+      if (next !== 'en' && next !== 'zh') return;
+      var legacyZh = document.getElementById('langZh');
+      var legacyEn = document.getElementById('langEn');
+      var zhB = document.getElementById('langZhBtn');
+      var enB = document.getElementById('langEnBtn');
+      suppressLangClick = true;
+      try {
+        if (legacyZh && legacyEn) {
+          (next === 'en' ? legacyEn : legacyZh).click();
+        } else if (zhB && enB) {
+          (next === 'en' ? enB : zhB).click();
+        }
+      } finally {
+        suppressLangClick = false;
+      }
+      document.documentElement.setAttribute('lang', next === 'en' ? 'en' : 'zh-CN');
+      document.documentElement.setAttribute('data-lang', next);
+      if (persist !== false && !isPreview) safeSet('anan_lang', next);
+      window.dispatchEvent(new CustomEvent('anan:langchange', { detail: { lang: next } }));
+      setTimeout(function () {
+        document.documentElement.setAttribute('lang', next === 'en' ? 'en' : 'zh-CN');
+        document.documentElement.setAttribute('data-lang', next);
+        syncUI();
+        renderSeriesCollection();
+        syncUnifiedFooter();
+      }, 20);
+    }
+
+    function toggleLang() {
+      userInteracted = true;
+      applyLangState(isEn() ? 'zh' : 'en', true);
+    }
+
+    var rZh = document.getElementById('langZhBtn');
+    var rEn = document.getElementById('langEnBtn');
+    if (rZh) {
+      rZh.addEventListener('click', function () {
+        if (suppressLangClick) return;
+        userInteracted = true;
+        var leg = document.getElementById('langZh');
+        if (leg) leg.click();
+        document.documentElement.setAttribute('lang', 'zh-CN');
+        document.documentElement.setAttribute('data-lang', 'zh');
+        if (!isPreview) safeSet('anan_lang', 'zh');
+        window.dispatchEvent(new CustomEvent('anan:langchange', { detail: { lang: 'zh' } }));
+        setTimeout(function () { syncUI(); renderSeriesCollection(); syncUnifiedFooter(); }, 20);
+      });
+    }
+    if (rEn) {
+      rEn.addEventListener('click', function () {
+        if (suppressLangClick) return;
+        userInteracted = true;
+        var leg = document.getElementById('langEn');
+        if (leg) leg.click();
+        document.documentElement.setAttribute('lang', 'en');
+        document.documentElement.setAttribute('data-lang', 'en');
+        if (!isPreview) safeSet('anan_lang', 'en');
+        window.dispatchEvent(new CustomEvent('anan:langchange', { detail: { lang: 'en' } }));
+        setTimeout(function () { syncUI(); renderSeriesCollection(); syncUnifiedFooter(); }, 20);
+      });
+    }
+
+    function applyThemeState(next, persist) {
+      if (next !== 'dark' && next !== 'light' && next !== 'paper') return;
+      var lightB = document.getElementById('sideThemeLightBtn') || document.getElementById('sideLightBtn');
+      var darkB = document.getElementById('sideThemeDarkBtn') || document.getElementById('sideDarkBtn');
+      var singleB = document.getElementById('btnTheme') || document.getElementById('themeToggle') || document.getElementById('themeToggleBtn') || document.getElementById('appbarThemeBtn');
+      if (next === 'dark' || next === 'light') {
+        if (lightB && darkB) {
+          (next === 'dark' ? darkB : lightB).click();
+        } else if (singleB && (isDark() !== (next === 'dark'))) {
+          singleB.click();
+        }
+      }
+      document.documentElement.setAttribute('data-theme', next);
+      if (persist !== false && !isPreview) safeSet('anan_theme', next);
+      setTimeout(function () {
+        if ((document.documentElement.getAttribute('data-theme') || 'light') !== next) {
+          document.documentElement.setAttribute('data-theme', next);
+        }
+        window.dispatchEvent(new CustomEvent('anan:themechange', { detail: { theme: next } }));
+        syncUI();
+        syncUnifiedFooter();
+      }, 20);
+    }
+
+    function toggleTheme() {
+      userInteracted = true;
+      applyThemeState(isDark() ? 'light' : 'dark', true);
+    }
+
+    /* Unified Report Sidebar Toggle */
+    var sideToggleBtn = document.getElementById('sidebarToggleBtn');
+    if (sideToggleBtn) {
+      var isTemplateB = !!(document.getElementById('btnToggleSidebar') || document.getElementById('sidebarToggle'));
+      var bd = document.getElementById('portalDetailBackdrop') || document.getElementById('drawerBackdrop');
+      if (!bd) {
+        bd = document.createElement('div');
+        bd.id = 'portalDetailBackdrop';
+        document.body.appendChild(bd);
+      }
+      bd.addEventListener('click', function () {
+        document.body.classList.remove('portal-detail-drawer');
+        var sb = document.getElementById('muiSidebar');
+        if (sb) sb.classList.remove('open');
+      });
+      sideToggleBtn.addEventListener('click', function () {
+        var beforeAttr = document.documentElement.getAttribute('data-sidebar-collapsed');
+        var beforeBody = document.body.classList.contains('sidebar-collapsed');
+        if (isTemplateB) {
+          if (window.innerWidth <= 1023) {
+            document.body.classList.toggle('portal-detail-drawer');
+          } else {
+            var c = beforeAttr === '1';
+            if (c) { document.documentElement.removeAttribute('data-sidebar-collapsed'); document.body.classList.remove('sidebar-collapsed'); }
+            else { document.documentElement.setAttribute('data-sidebar-collapsed', '1'); document.body.classList.add('sidebar-collapsed'); }
+            setTimeout(syncReportWidth, 40);
+          }
+          return;
+        }
+        if (window.innerWidth > 1023) {
+          setTimeout(function () {
+            var afterAttr = document.documentElement.getAttribute('data-sidebar-collapsed');
+            var afterBody = document.body.classList.contains('sidebar-collapsed');
+            if (afterAttr === beforeAttr && afterBody === beforeBody) {
+              var c = afterAttr === '1';
+              if (c) { document.documentElement.removeAttribute('data-sidebar-collapsed'); document.body.classList.remove('sidebar-collapsed'); }
+              else { document.documentElement.setAttribute('data-sidebar-collapsed', '1'); document.body.classList.add('sidebar-collapsed'); }
+              setTimeout(syncReportWidth, 40);
+            }
+          }, 0);
+        }
+      });
+    }
+
+    var lBtn = document.getElementById('sh-lang-toggle');
+    if (lBtn) lBtn.addEventListener('click', toggleLang);
+    var fsLBtn = document.getElementById('sh-fs-lang-toggle');
+    if (fsLBtn) fsLBtn.addEventListener('click', toggleLang);
+
+    var tBtn = document.getElementById('sh-theme-toggle');
+    if (tBtn) tBtn.addEventListener('click', toggleTheme);
+    var fsTBtn = document.getElementById('sh-fs-theme-toggle');
+    if (fsTBtn) fsTBtn.addEventListener('click', toggleTheme);
+
+    var openSearch = document.getElementById('sh-open-search');
+    if (openSearch) openSearch.addEventListener('click', function () { setSearch(true); });
+    var mobSearch = document.getElementById('sh-mobile-search');
+    if (mobSearch) mobSearch.addEventListener('click', function () { setSearch(true); });
+    var closeSearch = document.getElementById('sh-cmd-close');
+    if (closeSearch) closeSearch.addEventListener('click', function () { setSearch(false); });
+    cmdBack.addEventListener('click', function (e) {
+      if (e.target === cmdBack) { setSearch(false); return; }
+      if (e.target.closest('[data-sh-anchor]')) setSearch(false);
+    });
+    var cmdInp = document.getElementById('sh-cmd-input');
+    if (cmdInp) cmdInp.addEventListener('input', function (e) { renderSearch(e.target.value); });
+
+    var openBtn = document.getElementById('sh-menu-open');
+    var closeBtn = document.getElementById('sh-menu-close');
+    if (openBtn) openBtn.addEventListener('click', function () { setMenu(true); });
+    if (closeBtn) closeBtn.addEventListener('click', function () { setMenu(false); });
+    fsScrim.addEventListener('click', function () { setMenu(false); });
+
+    document.addEventListener('keydown', function (e) {
+      if (e.key === 'Escape') { setMenu(false); setSearch(false); document.body.classList.remove('portal-detail-drawer'); }
+      if ((e.key === '/' || ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === 'k')) &&
+          !/INPUT|TEXTAREA|SELECT/.test((document.activeElement && document.activeElement.tagName) || '')) {
+        e.preventDefault();
+        setSearch(true);
+      }
+    });
+
+    host.addEventListener('click', function (e) {
+      var btn = e.target.closest('[data-sh-dd]');
+      if (btn) {
+        e.preventDefault();
+        var item = btn.closest('.sh-nav-item');
+        var wasOpen = item.classList.contains('is-open');
+        host.querySelectorAll('.sh-nav-item.is-open').forEach(function (n) { n.classList.remove('is-open'); });
+        if (!wasOpen) item.classList.add('is-open');
+      }
+    });
+    document.addEventListener('click', function (e) {
+      if (!e.target.closest('#anan-site-header .sh-nav-item')) {
+        host.querySelectorAll('.sh-nav-item.is-open').forEach(function (n) { n.classList.remove('is-open'); });
+      }
+    });
+
+    /* Scroll-spy for unified #tocNavList */
+    if (isReport) {
+      var tocLinks = [].slice.call(document.querySelectorAll('#tocNavList a[href^="#"]'));
+      if (tocLinks.length && 'IntersectionObserver' in window) {
+        var secs = tocLinks.map(function (a) {
+          return { a: a, el: document.getElementById(a.getAttribute('href').slice(1)) };
+        }).filter(function (x) { return x.el; });
+        if (secs.length) {
+          var io = new IntersectionObserver(function (entries) {
+            entries.forEach(function (ent) {
+              if (ent.isIntersecting) {
+                tocLinks.forEach(function (a) { a.classList.remove('active'); });
+                var match = secs.find(function (x) { return x.el === ent.target; });
+                if (match) match.a.classList.add('active');
+              }
+            });
+          }, { rootMargin: '-18% 0px -65% 0px', threshold: 0 });
+          secs.forEach(function (x) { io.observe(x.el); });
+        }
+      }
+    }
+
+    function syncReportWidth() {
+      if (!isReport || window.innerWidth <= 720) {
+        host.style.removeProperty('--sh-max-w');
+        return;
+      }
+      var shell = document.querySelector('.layout-shell, .shell');
+      if (!shell) return;
+      var cs = window.getComputedStyle(shell);
+      var padL = parseFloat(cs.paddingLeft) || 0;
+      var padR = parseFloat(cs.paddingRight) || 0;
+      var w = Math.round(shell.getBoundingClientRect().width - padL - padR);
+      if (w > 400) host.style.setProperty('--sh-max-w', w + 'px');
+    }
+
+    /* 5-Column M3 Tonal Series Collection Grid inside #muiSidebar */
+    function parseCnNum(s) {
+      var map = { '零': 0, '一': 1, '二': 2, '三': 3, '四': 4, '五': 5, '六': 6, '七': 7, '八': 8, '九': 9 };
+      if (!s) return 0;
+      if (s === '十') return 10;
+      var idx = s.indexOf('十');
+      if (idx !== -1) {
+        var left = idx === 0 ? 1 : (map[s.slice(0, idx)] || 0);
+        var right = idx === s.length - 1 ? 0 : (map[s.slice(idx + 1)] || 0);
+        return left * 10 + right;
+      }
+      var n = 0;
+      for (var i = 0; i < s.length; i++) n = n * 10 + (map[s[i]] || 0);
+      return n;
+    }
+
+    function extractVolOrder(rep) {
+      var t = (rep.zhTitle || '') + ' ' + (rep.enTitle || '') + ' ' + (rep.file || '');
+      var m = t.match(/第\s*(\d+)\s*卷|Vol\.?\s*(\d+)/i);
+      if (m) return parseInt(m[1] || m[2], 10);
+      var cm = (rep.zhTitle || '').match(/第([一二三四五六七八九十零]+)卷/);
+      if (cm) return parseCnNum(cm[1]);
+      return 9999;
+    }
+
+    function escapeSeriesHtml(s) {
+      return String(s == null ? '' : s)
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;');
+    }
+
+    var currentSeriesId = null;
+
+    function renderSeriesCollection() {
+      if (!isReport) return;
+      var hub = document.getElementById('companySubfolderHub');
+      var cat = window.ANAN_REPORTS_CATALOG;
+      if (!hub || !cat || !Array.isArray(cat.reports)) return;
+
+      var fname = curFile === 'steve-jobs.html' ? 'steve_jobs_1955_2011_15.html' : curFile;
+      var curRep = cat.reports.find(function (r) { return r.file === fname; });
+      if (!curRep) return;
+
+      var ent = (cat.entities || []).find(function (e) { return e.id === curRep.entity; }) || { id: curRep.entity, zh: curRep.entity, en: curRep.entity };
+      var catMap = {};
+      (cat.cats || []).forEach(function (c) { catMap[c.id] = c; });
+
+      var allList = cat.reports.filter(function (r) { return r.entity === curRep.entity; }).slice();
+      var seriesMap = {};
+      var seriesOrder = [];
+      allList.forEach(function (r) {
+        var sid = r.seriesId || '__default__';
+        if (!seriesMap[sid]) {
+          seriesMap[sid] = {
+            id: sid,
+            zh: r.seriesZh || '系列总览',
+            en: r.seriesEn || 'Series',
+            items: []
+          };
+          seriesOrder.push(sid);
+        }
+        seriesMap[sid].items.push(r);
+      });
+      seriesOrder.forEach(function (sid) {
+        seriesMap[sid].items.sort(function (a, b) {
+          var oa = extractVolOrder(a), ob = extractVolOrder(b);
+          if (oa !== ob) return oa - ob;
+          return (a.file || '').toLowerCase().localeCompare((b.file || '').toLowerCase(), 'en');
+        });
+      });
+
+      var hasMultiSeries = seriesOrder.length > 1;
+      if (!currentSeriesId || !seriesMap[currentSeriesId]) {
+        currentSeriesId = curRep.seriesId || seriesOrder[0] || '__default__';
+      }
+      var en = isEn();
+      var prefix = inReports ? './' : './reports/';
+      var allTotal = allList.length;
+
+      function formatCaption(rep) {
+        var title = en ? (rep.enTitle || rep.zhTitle) : rep.zhTitle;
+        var catNames = (rep.cats || []).map(function (id) {
+          return catMap[id] ? (en ? catMap[id].en : catMap[id].zh) : id;
+        }).join(' · ');
+        return en
+          ? ('Active: ' + title + (catNames ? ' (' + catNames + ').' : '.'))
+          : ('当前激活：' + title + (catNames ? '（' + catNames + '）。' : '。'));
+      }
+
+      function paintSeries(sid, force) {
+        var grp = seriesMap[sid] || seriesMap[seriesOrder[0]];
+        var list = grp ? grp.items : allList;
+        var total = list.length;
+        var isCurSeries = list.some(function (r) { return r.file === curRep.file; });
+        var defaultCaption = isCurSeries
+          ? formatCaption(curRep)
+          : (en
+            ? ('Theme: ' + grp.en + ' (' + total + ' reports) — hover or click a tile.')
+            : ('主题：' + grp.zh + '（共 ' + total + ' 篇）— 悬停预览，点击直达。'));
+
+        var renderKey = (en ? 'en' : 'zh') + '|' + (grp ? grp.id : sid);
+        hub.setAttribute('data-default-cap', defaultCaption);
+        if (!force && hub.getAttribute('data-series-rendered') === renderKey && hub.querySelector('.co-series-grid')) {
+          return;
+        }
+
+        var tilesHtml = list.map(function (rep, idx) {
+          var num = (idx + 1 < 10 ? '0' : '') + (idx + 1);
+          var isAct = rep.file === curRep.file;
+          var href = isAct ? '#' : (prefix + rep.file);
+          var cap = escapeSeriesHtml(formatCaption(rep));
+          var tip = escapeSeriesHtml(en ? (rep.enTitle || rep.zhTitle) : rep.zhTitle);
+          return '<a class="co-series-num' + (isAct ? ' is-active' : '') + '" href="' + href + '" title="' + tip + '" data-cap="' + cap + '"' + (isAct ? ' aria-current="page"' : '') + '>' + num + '</a>';
+        }).join('');
+
+        var tabsHtml = hasMultiSeries
+          ? ('<div class="co-series-tabs" role="tablist">' + seriesOrder.map(function (id) {
+              var g = seriesMap[id];
+              return '<button type="button" class="co-series-tab' + (id === sid ? ' is-active' : '') + '" data-series-tab="' + escapeSeriesHtml(id) + '">' +
+                escapeSeriesHtml(en ? g.en : g.zh) + ' <span class="co-tab-cnt">' + g.items.length + '</span></button>';
+            }).join('') + '</div>')
+          : '';
+
+        var headTitle = hasMultiSeries
+          ? (en ? (ent.en + ' · ' + grp.en) : (ent.zh + ' · ' + grp.zh))
+          : (en ? (ent.en + ' · Series') : (ent.zh + ' · 系列总览'));
+
+        hub.innerHTML = '' +
+          '<div class="co-series-head">' +
+            '<span class="co-series-title">' + escapeSeriesHtml(headTitle) + '</span>' +
+            '<span class="co-series-pill">' + total + '/' + total + ' LIVE</span>' +
+          '</div>' +
+          tabsHtml +
+          '<div class="co-series-grid">' + tilesHtml + '</div>' +
+          '<div class="co-series-caption" id="co-series-cap">' + escapeSeriesHtml(defaultCaption) + '</div>' +
+          '<div class="co-series-foot">' +
+            '<a href="' + base + 'index.html" class="co-series-link">' + (en ? '← Home' : '← 首页') + '</a>' +
+            '<a href="' + base + 'google-executives.html?company=' + encodeURIComponent(ent.id) + '" class="co-series-link">' + (en ? ('All ' + allTotal + ' Reports →') : ('全部 ' + allTotal + ' 份目录 →')) + '</a>' +
+          '</div>';
+        hub.setAttribute('data-series-rendered', renderKey);
+      }
+
+      if (hub.getAttribute('data-series-bound') !== '1') {
+        hub.setAttribute('data-series-bound', '1');
+        hub.addEventListener('mouseover', function (e) {
+          var a = e.target && e.target.closest ? e.target.closest('.co-series-num') : null;
+          var capEl = document.getElementById('co-series-cap');
+          if (a && capEl && a.getAttribute('data-cap')) {
+            capEl.textContent = a.getAttribute('data-cap');
+          }
+        });
+        hub.addEventListener('mouseout', function (e) {
+          var fromGrid = e.target && e.target.closest ? e.target.closest('.co-series-grid') : null;
+          var toGrid = e.relatedTarget && e.relatedTarget.closest ? e.relatedTarget.closest('.co-series-grid') : null;
+          if (fromGrid && !toGrid) {
+            var capEl = document.getElementById('co-series-cap');
+            var defCap = hub.getAttribute('data-default-cap');
+            if (capEl && defCap) capEl.textContent = defCap;
+          }
+        });
+        hub.addEventListener('click', function (e) {
+          var btn = e.target && e.target.closest ? e.target.closest('[data-series-tab]') : null;
+          if (!btn || !hub.contains(btn)) return;
+          currentSeriesId = btn.getAttribute('data-series-tab');
+          paintSeries(currentSeriesId, true);
+        });
+      }
+
+      paintSeries(currentSeriesId, false);
+    }
+
+    var ANAN_EXTERNAL_LINKS = [
+      {
+        zh: '科技巨头', en: 'Big Tech',
+        items: [
+          { zh: '谷歌 Google', en: 'Google', href: 'google-executives.html?company=google' },
+          { zh: '微软 Microsoft', en: 'Microsoft', href: 'google-executives.html?company=msft' },
+          { zh: 'Meta', en: 'Meta', href: 'google-executives.html?company=meta' },
+          { zh: '亚马逊 Amazon', en: 'Amazon', href: 'google-executives.html?company=amzn' },
+          { zh: '奈飞 Netflix', en: 'Netflix', href: 'google-executives.html?company=nflx' },
+          { zh: '特斯拉 Tesla', en: 'Tesla', href: 'google-executives.html?company=tsla' }
+        ]
+      },
+      {
+        zh: '芯片与硬科技', en: 'Chips & Deep Tech',
+        items: [
+          { zh: '英伟达 NVIDIA', en: 'NVIDIA', href: 'google-executives.html?company=nvda' },
+          { zh: '阿斯麦 ASML', en: 'ASML', href: 'google-executives.html?company=asml' },
+          { zh: '台积电 TSMC', en: 'TSMC', href: 'google-executives.html?company=tsmc' },
+          { zh: '博通 Broadcom', en: 'Broadcom', href: 'google-executives.html?company=avgo' },
+          { zh: 'Arm', en: 'Arm', href: 'google-executives.html?company=arm' },
+          { zh: 'SpaceX', en: 'SpaceX', href: 'google-executives.html?company=spcx' },
+          { zh: '火箭实验室', en: 'Rocket Lab', href: 'google-executives.html?company=rklb' }
+        ]
+      },
+      {
+        zh: '消费与互联网', en: 'Consumer & Internet',
+        items: [
+          { zh: '美团', en: 'Meituan', href: 'google-executives.html?company=meituan' },
+          { zh: '拼多多', en: 'PDD Holdings', href: 'google-executives.html?company=pdd' },
+          { zh: '贵州茅台', en: 'Kweichow Moutai', href: 'google-executives.html?company=moutai' },
+          { zh: '昂跑 On', en: 'On Holding', href: 'google-executives.html?company=on' },
+          { zh: '勃肯 Birkenstock', en: 'Birkenstock', href: 'google-executives.html?company=birk' },
+          { zh: '开市客 Costco', en: 'Costco', href: 'google-executives.html?company=cost' },
+          { zh: '奥驰亚 Altria', en: 'Altria', href: 'google-executives.html?company=altria' },
+          { zh: 'Take-Two', en: 'Take-Two', href: 'google-executives.html?company=ttwo' }
+        ]
+      },
+      {
+        zh: '投资大师与领袖', en: 'Masters & Founders',
+        items: [
+          { zh: '段永平', en: 'Duan Yongping', href: 'google-executives.html?company=duan' },
+          { zh: '沃伦·巴菲特', en: 'Warren Buffett', href: 'google-executives.html?company=buffett' },
+          { zh: '查理·芒格', en: 'Charlie Munger', href: 'google-executives.html?company=munger' },
+          { zh: '彼得·林奇', en: 'Peter Lynch', href: 'google-executives.html?company=lynch' },
+          { zh: '李录', en: 'Li Lu', href: 'google-executives.html?company=lilu' },
+          { zh: '本杰明·格雷厄姆', en: 'Benjamin Graham', href: 'google-executives.html?company=graham' },
+          { zh: '史蒂夫·乔布斯', en: 'Steve Jobs', href: 'google-executives.html?company=jobs' },
+          { zh: '埃隆·马斯克', en: 'Elon Musk', href: 'google-executives.html?company=musk' }
+        ]
+      },
+      {
+        zh: '研究维度', en: 'Research Hub',
+        items: [
+          { zh: '全部研报库', en: 'All Library', href: 'blocks.html' },
+          { zh: '商业模式', en: 'Business Model', href: 'blocks.html?cat=biz' },
+          { zh: '产品与服务', en: 'Products & Services', href: 'blocks.html?cat=prod' },
+          { zh: '高管与董事', en: 'Executives & Directors', href: 'blocks.html?cat=exec' },
+          { zh: '企业文化', en: 'Corporate Culture', href: 'blocks.html?cat=culture' },
+          { zh: '财报分析', en: 'Financial Analysis', href: 'blocks.html?cat=fin' },
+          { zh: '知名投资人', en: 'Famous Investors', href: 'blocks.html?cat=investor' }
+        ]
+      }
+    ];
+
+    function shouldMountExternalLinks() {
+      return !isReport && !inReports && !isPreview;
+    }
+
+    var EXT_CHEV_SVG = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="6 9 12 15 18 9"/></svg>';
+
+    function buildExternalLinksNav(en) {
+      var colsHtml = ANAN_EXTERNAL_LINKS.map(function (col, idx) {
+        var isOpen = idx === 0;
+        var vline = idx > 0 ? '<span class="anan-ext-vline" aria-hidden="true"></span>' : '';
+        var linksHtml = col.items.map(function (item) {
+          var isExt = /^https?:\/\//.test(item.href);
+          var fullHref = isExt ? item.href : (base + item.href);
+          var extAttrs = isExt ? ' target="_blank" rel="noopener noreferrer"' : '';
+          return '<li><a class="anan-ext-link" href="' + fullHref + '"' + extAttrs + '>' +
+            '<span data-ext-zh="' + item.zh + '" data-ext-en="' + item.en + '">' + (en ? item.en : item.zh) + '</span>' +
+          '</a></li>';
+        }).join('');
+        return '<div class="anan-ext-col' + (isOpen ? ' is-open' : '') + '">' +
+          vline +
+          '<button type="button" class="anan-ext-trigger" aria-expanded="' + (isOpen ? 'true' : 'false') + '">' +
+            '<span data-ext-zh="' + col.zh + '" data-ext-en="' + col.en + '">' + (en ? col.en : col.zh) + '</span>' +
+            '<span class="anan-ext-chev" aria-hidden="true">' + EXT_CHEV_SVG + '</span>' +
+          '</button>' +
+          '<div class="anan-ext-panel"><div class="anan-ext-panel-inner">' +
+            '<ul class="anan-ext-list">' + linksHtml + '</ul>' +
+          '</div></div>' +
+        '</div>';
+      }).join('');
+      return '<nav class="anan-ext-links" aria-label="' + (en ? 'Companies & Research Directory' : '公司与研究目录') + '" data-ext-aria-zh="公司与研究目录" data-ext-aria-en="Companies & Research Directory">' +
+        '<div class="anan-ext-grid">' + colsHtml + '</div>' +
+      '</nav>';
+    }
+
+    function bindExternalLinksAccordion() {
+      var nav = document.querySelector('.anan-ext-links');
+      if (!nav || nav.getAttribute('data-acc-bound') === '1') return;
+      nav.setAttribute('data-acc-bound', '1');
+      nav.addEventListener('click', function (ev) {
+        var btn = ev.target && ev.target.closest ? ev.target.closest('.anan-ext-trigger') : null;
+        if (!btn || !nav.contains(btn)) return;
+        if (window.innerWidth > 720) return;
+        var col = btn.closest('.anan-ext-col');
+        if (!col) return;
+        var willOpen = !col.classList.contains('is-open');
+        nav.querySelectorAll('.anan-ext-col').forEach(function (c) {
+          c.classList.remove('is-open');
+          var t = c.querySelector('.anan-ext-trigger');
+          if (t) t.setAttribute('aria-expanded', 'false');
+        });
+        if (willOpen) {
+          col.classList.add('is-open');
+          btn.setAttribute('aria-expanded', 'true');
+        }
+      });
+    }
+
+    function mountPortalExternalLinks() {
+      if (!shouldMountExternalLinks()) return;
+      if (document.querySelector('.anan-ext-links')) {
+        bindExternalLinksAccordion();
+        return;
+      }
+      var en = isEn();
+      var mountSlot = document.getElementById('anan-ext-links-mount');
+      if (mountSlot) {
+        mountSlot.innerHTML = buildExternalLinksNav(en);
+        bindExternalLinksAccordion();
+        return;
+      }
+    }
+
+    function syncPortalExternalLinks() {
+      var nav = document.querySelector('.anan-ext-links');
+      if (!nav) return;
+      var en = isEn();
+      var aria = nav.getAttribute(en ? 'data-ext-aria-en' : 'data-ext-aria-zh');
+      if (aria) nav.setAttribute('aria-label', aria);
+      nav.querySelectorAll('[data-ext-zh]').forEach(function (el) {
+        var val = el.getAttribute(en ? 'data-ext-en' : 'data-ext-zh');
+        if (val) el.textContent = val;
+      });
+    }
+
+    function mountUnifiedFooter() {
+      var isPreviewNow = /[?&]preview=1\b/.test(window.location.search || '');
+      if (isPreviewNow) return;
+      var legacyFt = document.getElementById('anan-report-footer');
+      if (legacyFt && legacyFt.parentNode) legacyFt.parentNode.removeChild(legacyFt);
+      if (document.querySelector('.footer-wordmark-stage') || document.getElementById('anan-site-footer')) {
+        mountPortalExternalLinks();
+        return;
+      }
+      var includeExt = shouldMountExternalLinks();
+      var ft = document.createElement('footer');
+      ft.id = 'anan-site-footer';
+      ft.innerHTML = '' +
+        '<div class="sh-footer-framed">' +
+          (includeExt
+            ? buildExternalLinksNav(isEn()) +
+              '<div class="sh-footer-ruler" role="separator" aria-hidden="true"></div>' +
+              '<div class="sh-footer-disclaimer" id="sh-footer-disclaimer"></div>'
+            : '<div class="sh-footer-disclaimer" id="sh-footer-disclaimer"></div>' +
+              '<div class="sh-footer-ruler" role="separator" aria-hidden="true"></div>') +
+          '<div class="sh-footer-copy" id="sh-footer-copy"></div>' +
+          '<div class="sh-footer-wm-stage" aria-hidden="true">' +
+            '<svg class="sh-footer-wm-svg" viewBox="0 0 1000 220" preserveAspectRatio="xMidYMax meet">' +
+              '<text id="sh-footer-wm-text" class="sh-footer-wm-text" x="500" y="196" text-anchor="middle" font-size="210">王安安</text>' +
+            '</svg>' +
+            '<div class="sh-footer-wm-fade"></div>' +
+          '</div>' +
+        '</div>';
+      document.body.appendChild(ft);
+      if (includeExt) bindExternalLinksAccordion();
+    }
+
+    function syncUnifiedFooter() {
+      syncPortalExternalLinks();
+      var disc = document.getElementById('sh-footer-disclaimer');
+      var copy = document.getElementById('sh-footer-copy');
+      var wm = document.getElementById('sh-footer-wm-text');
+      if (!disc && !wm) return;
+      var en = isEn();
+      if (disc) {
+        disc.innerHTML = en
+          ? '<strong>Disclaimer:</strong> All company analyses, executive dossiers, corporate culture studies, and valuation discussions on this site are independent personal research notes compiled from public disclosures for educational reflection only, and do not constitute investment advice.'
+          : '<strong>研究免责声明：</strong>本站刊载的所有公司分析、高管档案、企业文化研究及估值讨论均为作者个人公开资料整理与独立思考笔记，仅用于学术交流与投资复盘，不构成任何形式的证券买卖建议。';
+      }
+      if (copy) {
+        copy.textContent = en
+          ? '© 2026 Anan Research · Built with Material Design 3. All rights reserved.'
+          : '© 2026 王安安数据中心 · Anan Research (Material Design 3). All rights reserved.';
+      }
+      if (wm) {
+        wm.textContent = en ? 'Anan' : '王安安';
+      }
+    }
+
+    window.addEventListener('scroll', function () {
+      host.classList.toggle('sh-scrolled', window.scrollY > 8);
+    }, { passive: true });
+    window.addEventListener('resize', syncReportWidth, { passive: true });
+
+    new MutationObserver(function (mutations) {
+      var langChanged = false;
+      for (var i = 0; i < mutations.length; i++) {
+        var an = mutations[i].attributeName;
+        if (an === 'lang' || an === 'data-lang') { langChanged = true; break; }
+      }
+      syncUI();
+      syncReportWidth();
+      if (langChanged) renderSeriesCollection();
+      syncUnifiedFooter();
+    }).observe(document.documentElement, {
+      attributes: true,
+      attributeFilter: ['lang', 'data-lang', 'data-theme', 'data-accent', 'data-radius', 'data-sidebar-collapsed']
+    });
+
+    function syncInitialPreferences() {
+      if (isPreview) {
+        if (document.documentElement.getAttribute('data-sidebar-collapsed') !== '1') {
+          document.documentElement.setAttribute('data-sidebar-collapsed', '1');
+        }
+        if (document.body) {
+          document.body.classList.add('sidebar-collapsed');
+          document.body.classList.remove('portal-detail-drawer');
+        }
+        syncReportWidth();
+      }
+      if (userInteracted) return;
+      var curTheme = document.documentElement.getAttribute('data-theme') || 'light';
+      if (desiredTheme === 'dark' || desiredTheme === 'light' || desiredTheme === 'paper') {
+        if (curTheme !== desiredTheme || (isReport && desiredTheme === 'dark')) {
+          applyThemeState(desiredTheme, false);
+        }
+      }
+      var curLang = isEn() ? 'en' : 'zh';
+      var enB = document.getElementById('langEnBtn');
+      var zhB = document.getElementById('langZhBtn');
+      if (desiredLang === 'en' || desiredLang === 'zh') {
+        var btnMismatch = isReport && (
+          (desiredLang === 'en' && enB && !enB.classList.contains('active')) ||
+          (desiredLang === 'zh' && zhB && !zhB.classList.contains('active'))
+        );
+        if (curLang !== desiredLang || btnMismatch || (isReport && desiredLang === 'en')) {
+          applyLangState(desiredLang, false);
+        }
+      }
+    }
+
+    window.addEventListener('storage', function (ev) {
+      if (!ev || isPreview) return;
+      if (ev.key === 'anan_theme' && (ev.newValue === 'dark' || ev.newValue === 'light' || ev.newValue === 'paper')) {
+        applyThemeState(ev.newValue, false);
+      }
+      if (ev.key === 'anan_lang' && (ev.newValue === 'en' || ev.newValue === 'zh')) {
+        applyLangState(ev.newValue, false);
+      }
+      if (ev.key === 'anan_accent' && ev.newValue) {
+        document.documentElement.setAttribute('data-accent', ev.newValue);
+      }
+      if (ev.key === 'anan_radius' && ev.newValue) {
+        document.documentElement.setAttribute('data-radius', ev.newValue);
+      }
+    });
+
+    window.addEventListener('message', function (ev) {
+      var d = ev && ev.data;
+      if (!d || d.type !== 'anan-sync') return;
+      if (d.theme === 'dark' || d.theme === 'light' || d.theme === 'paper') applyThemeState(d.theme, false);
+      if (d.lang === 'en' || d.lang === 'zh') applyLangState(d.lang, false);
+      if (d.accent) document.documentElement.setAttribute('data-accent', d.accent);
+      if (d.radius) document.documentElement.setAttribute('data-radius', d.radius);
+    });
+
+    mountUnifiedFooter();
+    renderSeriesCollection();
+    syncReportWidth();
+    syncUI();
+    syncUnifiedFooter();
+    setTimeout(syncInitialPreferences, 0);
+    setTimeout(syncInitialPreferences, 120);
+    window.addEventListener('load', function () {
+      syncInitialPreferences();
+      setTimeout(syncInitialPreferences, 80);
+    }, { once: true });
+  }
+
+  if (document.readyState === 'loading') {
+    document.addEventListener('DOMContentLoaded', mountOverlays);
+  } else {
+    mountOverlays();
+  }
+})();

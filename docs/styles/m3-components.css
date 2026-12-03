@@ -1,0 +1,575 @@
+/* ==========================================================================
+   Material Design 3 (M3) Core Component Library — Anan Research
+   Implements M3 Divider Specs (m3.material.io/components/divider/specs),
+   Buttons, Chips, Cards, Segmented Buttons, Tabs, Lists, Search, Dialog,
+   and Snackbar with authentic M3 State Layers & Tonal Elevation.
+   ========================================================================== */
+
+/* ==========================================================================
+   1. M3 Divider (Exact Spec: https://m3.material.io/components/divider/specs)
+      - Color role: outline-variant (--md-comp-divider-color)
+      - Thickness: 1dp (1px)
+      - Full-width: 100%
+      - Inset: 16dp left margin, 0dp right margin
+      - Middle-inset: 16dp left margin, 16dp right margin
+      - Subheader spacing: 4dp between divider & supporting-text
+      - Right margin: 8dp, Bottom margin: 8dp
+   ========================================================================== */
+.md-divider {
+  display: block;
+  border: 0;
+  height: var(--md-comp-divider-thickness, 1px);
+  width: var(--md-comp-divider-full-width, 100%);
+  background-color: var(--md-comp-divider-color, var(--md-sys-color-outline-variant));
+  flex-shrink: 0;
+}
+
+.md-divider--full {
+  width: 100%;
+  margin-left: 0;
+  margin-right: 0;
+}
+
+.md-divider--inset {
+  width: calc(100% - var(--md-comp-divider-inset-left, 16px) - var(--md-comp-divider-inset-right, 0px));
+  margin-left: var(--md-comp-divider-inset-left, 16px);
+  margin-right: var(--md-comp-divider-inset-right, 0px);
+}
+
+.md-divider--middle-inset {
+  width: calc(100% - var(--md-comp-divider-middle-inset-left, 16px) - var(--md-comp-divider-middle-inset-right, 16px));
+  margin-left: var(--md-comp-divider-middle-inset-left, 16px);
+  margin-right: var(--md-comp-divider-middle-inset-right, 16px);
+}
+
+.md-divider--vertical {
+  width: var(--md-comp-divider-thickness, 1px);
+  height: auto;
+  align-self: stretch;
+  margin-right: var(--md-comp-divider-right-margin, 8px);
+}
+
+.md-divider-subheader-block {
+  display: flex;
+  flex-direction: column;
+  gap: var(--md-comp-divider-subheader-gap, 4px);
+  margin-bottom: var(--md-comp-divider-bottom-margin, 8px);
+}
+
+.md-divider-subheader {
+  font-size: 0.75rem;
+  font-weight: 500;
+  letter-spacing: 0.04em;
+  color: var(--md-sys-color-on-surface-variant);
+  padding: 0 var(--md-comp-divider-inset-left, 16px);
+}
+
+/* ==========================================================================
+   2. M3 Buttons (Filled, Filled Tonal, Outlined, Text, Elevated, Icon)
+   ========================================================================== */
+.md-btn {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  height: 40px;
+  padding: 0 24px;
+  border-radius: var(--md-sys-shape-corner-full);
+  border: none;
+  font-size: 0.875rem;
+  font-weight: 500;
+  letter-spacing: 0.007em;
+  line-height: 1;
+  cursor: pointer;
+  white-space: nowrap;
+  user-select: none;
+  overflow: hidden;
+  transition:
+    background-color var(--md-sys-motion-duration-short4) var(--md-sys-motion-easing-standard),
+    box-shadow var(--md-sys-motion-duration-short4) var(--md-sys-motion-easing-standard),
+    color var(--md-sys-motion-duration-short4) var(--md-sys-motion-easing-standard),
+    transform var(--md-sys-motion-duration-short2) var(--md-sys-motion-easing-standard);
+}
+
+.md-btn::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: currentColor;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity var(--md-sys-motion-duration-short4) var(--md-sys-motion-easing-standard);
+}
+
+.md-btn:hover::before {
+  opacity: var(--md-sys-state-hover-opacity);
+}
+
+.md-btn:active::before {
+  opacity: var(--md-sys-state-pressed-opacity);
+}
+
+.md-btn:active {
+  transform: scale(0.985);
+}
+
+.md-btn-lg {
+  height: 48px;
+  padding: 0 28px;
+  font-size: 0.9375rem;
+}
+
+.md-btn-sm {
+  height: 36px;
+  padding: 0 18px;
+  font-size: 0.8125rem;
+  gap: 6px;
+}
+
+.md-btn-filled {
+  background-color: var(--md-sys-color-primary);
+  color: var(--md-sys-color-on-primary);
+}
+
+.md-btn-filled:hover {
+  box-shadow: var(--md-sys-elevation-level1);
+}
+
+.md-btn-tonal {
+  background-color: var(--md-sys-color-secondary-container);
+  color: var(--md-sys-color-on-secondary-container);
+}
+
+.md-btn-tonal:hover {
+  box-shadow: var(--md-sys-elevation-level1);
+}
+
+.md-btn-primary-tonal {
+  background-color: var(--md-sys-color-primary-container);
+  color: var(--md-sys-color-on-primary-container);
+}
+
+.md-btn-primary-tonal:hover {
+  box-shadow: var(--md-sys-elevation-level1);
+}
+
+.md-btn-elevated {
+  background-color: var(--md-sys-color-surface-container-low);
+  color: var(--md-sys-color-primary);
+  box-shadow: var(--md-sys-elevation-level1);
+}
+
+.md-btn-elevated:hover {
+  box-shadow: var(--md-sys-elevation-level2);
+}
+
+.md-btn-outlined {
+  background-color: transparent;
+  color: var(--md-sys-color-primary);
+  border: 1px solid var(--md-sys-color-outline);
+}
+
+.md-btn-text {
+  background-color: transparent;
+  color: var(--md-sys-color-primary);
+  padding: 0 14px;
+}
+
+/* M3 Icon Button */
+.md-icon-btn {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 40px;
+  height: 40px;
+  padding: 0;
+  border-radius: var(--md-sys-shape-corner-full);
+  border: none;
+  background: transparent;
+  color: var(--md-sys-color-on-surface-variant);
+  cursor: pointer;
+  flex-shrink: 0;
+  overflow: hidden;
+  transition:
+    background-color var(--md-sys-motion-duration-short4) var(--md-sys-motion-easing-standard),
+    color var(--md-sys-motion-duration-short4) var(--md-sys-motion-easing-standard);
+}
+
+.md-icon-btn::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: currentColor;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity var(--md-sys-motion-duration-short4) var(--md-sys-motion-easing-standard);
+}
+
+.md-icon-btn:hover::before { opacity: var(--md-sys-state-hover-opacity); }
+.md-icon-btn:active::before { opacity: var(--md-sys-state-pressed-opacity); }
+.md-icon-btn:hover { color: var(--md-sys-color-on-surface); }
+
+.md-icon-btn--tonal {
+  background-color: var(--md-sys-color-secondary-container);
+  color: var(--md-sys-color-on-secondary-container);
+}
+
+.md-icon-btn--outlined {
+  border: 1px solid var(--md-sys-color-outline-variant);
+  background-color: var(--md-sys-color-surface-container-lowest);
+}
+
+/* ==========================================================================
+   3. M3 Chips (Assist Chip, Filter Chip with Selected Checkmark)
+   ========================================================================== */
+.md-chip {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  height: 34px;
+  padding: 0 16px;
+  border-radius: var(--md-shape-chip);
+  border: 1px solid var(--md-sys-color-outline-variant);
+  background-color: var(--md-sys-color-surface-container-lowest);
+  color: var(--md-sys-color-on-surface-variant);
+  font-size: 0.875rem;
+  font-weight: 500;
+  letter-spacing: 0.007em;
+  cursor: pointer;
+  white-space: nowrap;
+  user-select: none;
+  overflow: hidden;
+  transition:
+    background-color var(--md-sys-motion-duration-short4) var(--md-sys-motion-easing-standard),
+    border-color var(--md-sys-motion-duration-short4) var(--md-sys-motion-easing-standard),
+    color var(--md-sys-motion-duration-short4) var(--md-sys-motion-easing-standard),
+    box-shadow var(--md-sys-motion-duration-short4) var(--md-sys-motion-easing-standard);
+}
+
+.md-chip::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: currentColor;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity var(--md-sys-motion-duration-short4) var(--md-sys-motion-easing-standard);
+}
+
+.md-chip:hover::before { opacity: var(--md-sys-state-hover-opacity); }
+.md-chip:hover { color: var(--md-sys-color-on-surface); border-color: var(--md-sys-color-outline); }
+
+.md-chip.is-selected,
+.md-chip.is-active {
+  background-color: var(--md-sys-color-secondary-container);
+  border-color: transparent;
+  color: var(--md-sys-color-on-secondary-container);
+}
+
+.md-chip-check {
+  display: none;
+  width: 16px;
+  height: 16px;
+  flex-shrink: 0;
+}
+
+.md-chip.is-selected .md-chip-check,
+.md-chip.is-active .md-chip-check {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.md-chip-icon {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 18px;
+  height: 18px;
+  flex-shrink: 0;
+}
+
+.md-chip.is-selected .md-chip-icon,
+.md-chip.is-active .md-chip-icon {
+  color: var(--md-sys-color-on-secondary-container);
+}
+
+.md-chip-badge {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  height: 20px;
+  padding: 0 7px;
+  border-radius: var(--md-sys-shape-corner-full);
+  background-color: var(--md-sys-color-primary-container);
+  color: var(--md-sys-color-on-primary-container);
+  font-family: var(--md-ref-typeface-mono);
+  font-size: 0.6875rem;
+  font-weight: 600;
+}
+
+.md-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  height: 22px;
+  padding: 0 9px;
+  border-radius: var(--md-sys-shape-corner-full);
+  font-size: 0.72rem;
+  font-weight: 600;
+  line-height: 1;
+  white-space: nowrap;
+}
+
+.md-badge-primary {
+  background-color: var(--md-sys-color-primary-container);
+  color: var(--md-sys-color-on-primary-container);
+}
+
+.md-badge-secondary {
+  background-color: var(--md-sys-color-secondary-container);
+  color: var(--md-sys-color-on-secondary-container);
+}
+
+.md-badge-tertiary {
+  background-color: var(--md-sys-color-tertiary-container);
+  color: var(--md-sys-color-on-tertiary-container);
+}
+
+.md-badge-surface {
+  background-color: var(--md-sys-color-surface-container-highest);
+  color: var(--md-sys-color-on-surface-variant);
+}
+
+.md-badge-success {
+  background-color: var(--md-status-success-container);
+  color: var(--md-status-on-success-container);
+}
+
+/* ==========================================================================
+   4. M3 Cards (Elevated, Filled, Outlined)
+   ========================================================================== */
+.md-card {
+  border-radius: var(--md-shape-card);
+  transition:
+    background-color var(--md-sys-motion-duration-short4) var(--md-sys-motion-easing-standard),
+    border-color var(--md-sys-motion-duration-short4) var(--md-sys-motion-easing-standard),
+    box-shadow var(--md-sys-motion-duration-short4) var(--md-sys-motion-easing-standard),
+    transform var(--md-sys-motion-duration-short4) var(--md-sys-motion-easing-emphasized-decelerate);
+}
+
+.md-card-elevated {
+  background-color: var(--md-sys-color-surface-container-low);
+  box-shadow: var(--md-sys-elevation-level1);
+  border: 1px solid transparent;
+}
+
+.md-card-elevated:hover {
+  box-shadow: var(--md-sys-elevation-level2);
+}
+
+.md-card-filled {
+  background-color: var(--md-sys-color-surface-container-highest);
+  border: 1px solid transparent;
+}
+
+.md-card-outlined {
+  background-color: var(--md-sys-color-surface-container-lowest);
+  border: 1px solid var(--md-sys-color-outline-variant);
+}
+
+.md-card-outlined:hover {
+  border-color: var(--md-sys-color-outline);
+  box-shadow: var(--md-sys-elevation-level1);
+}
+
+/* ==========================================================================
+   5. M3 Segmented Buttons
+   ========================================================================== */
+.md-segmented {
+  display: inline-flex;
+  align-items: stretch;
+  border-radius: var(--md-sys-shape-corner-full);
+  border: 1px solid var(--md-sys-color-outline);
+  overflow: hidden;
+  background-color: transparent;
+}
+
+.md-segmented-btn {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  height: 38px;
+  padding: 0 16px;
+  border: none;
+  border-right: 1px solid var(--md-sys-color-outline);
+  background: transparent;
+  color: var(--md-sys-color-on-surface);
+  font-size: 0.8125rem;
+  font-weight: 500;
+  cursor: pointer;
+  white-space: nowrap;
+  transition: background-color var(--md-sys-motion-duration-short4) var(--md-sys-motion-easing-standard);
+}
+
+.md-segmented-btn:last-child {
+  border-right: none;
+}
+
+.md-segmented-btn:hover {
+  background-color: color-mix(in srgb, var(--md-sys-color-on-surface) 6%, transparent);
+}
+
+.md-segmented-btn.is-active {
+  background-color: var(--md-sys-color-secondary-container);
+  color: var(--md-sys-color-on-secondary-container);
+}
+
+/* ==========================================================================
+   6. M3 Outlined Text Field & Search Bar
+   ========================================================================== */
+.md-field-outlined {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  height: 48px;
+  padding: 0 16px;
+  border-radius: var(--md-sys-shape-corner-small);
+  border: 1px solid var(--md-sys-color-outline);
+  background-color: var(--md-sys-color-surface-container-lowest);
+  transition:
+    border-color var(--md-sys-motion-duration-short4) var(--md-sys-motion-easing-standard),
+    box-shadow var(--md-sys-motion-duration-short4) var(--md-sys-motion-easing-standard);
+}
+
+.md-field-outlined:hover {
+  border-color: var(--md-sys-color-on-surface);
+}
+
+.md-field-outlined:focus-within {
+  border-color: var(--md-sys-color-primary);
+  box-shadow: inset 0 0 0 1px var(--md-sys-color-primary);
+}
+
+.md-field-input {
+  flex: 1;
+  min-width: 0;
+  border: none;
+  background: transparent;
+  font-size: 0.9375rem;
+  color: var(--md-sys-color-on-surface);
+  outline: none;
+}
+
+.md-field-input::placeholder {
+  color: var(--md-sys-color-on-surface-variant);
+}
+
+/* M3 Search Bar (56dp Full Pill on surface-container-high) */
+.md-search-bar {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  width: 100%;
+  height: 56px;
+  padding: 0 16px 0 20px;
+  border-radius: var(--md-sys-shape-corner-full);
+  background-color: var(--md-sys-color-surface-container-high);
+  border: 1px solid transparent;
+  color: var(--md-sys-color-on-surface);
+  transition:
+    background-color var(--md-sys-motion-duration-short4) var(--md-sys-motion-easing-standard),
+    border-color var(--md-sys-motion-duration-short4) var(--md-sys-motion-easing-standard),
+    box-shadow var(--md-sys-motion-duration-short4) var(--md-sys-motion-easing-standard);
+}
+
+.md-search-bar:hover {
+  background-color: var(--md-sys-color-surface-container-highest);
+}
+
+.md-search-bar:focus-within {
+  background-color: var(--md-sys-color-surface-container-lowest);
+  border-color: var(--md-sys-color-primary);
+  box-shadow: var(--md-sys-elevation-level2);
+}
+
+/* ==========================================================================
+   7. M3 Linear Progress Indicator
+   ========================================================================== */
+.md-linear-progress {
+  width: 100%;
+  height: 6px;
+  border-radius: var(--md-sys-shape-corner-full);
+  background-color: var(--md-sys-color-secondary-container);
+  overflow: hidden;
+}
+
+.md-linear-progress-bar {
+  height: 100%;
+  border-radius: var(--md-sys-shape-corner-full);
+  background-color: var(--md-sys-color-primary);
+  transition: width var(--md-sys-motion-duration-long2) var(--md-sys-motion-easing-emphasized-decelerate);
+}
+
+/* ==========================================================================
+   8. M3 Snackbar (Inverse Surface)
+   ========================================================================== */
+.md-snackbar-host {
+  position: fixed;
+  bottom: 24px;
+  left: 50%;
+  transform: translateX(-50%);
+  z-index: 2500;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 8px;
+  pointer-events: none;
+}
+
+.md-snackbar {
+  display: inline-flex;
+  align-items: center;
+  gap: 12px;
+  min-height: 48px;
+  max-width: min(480px, calc(100vw - 32px));
+  padding: 12px 20px;
+  border-radius: var(--md-sys-shape-corner-extra-small);
+  background-color: var(--md-sys-color-inverse-surface);
+  color: var(--md-sys-color-inverse-on-surface);
+  box-shadow: var(--md-sys-elevation-level3);
+  font-size: 0.875rem;
+  font-weight: 400;
+  pointer-events: auto;
+  animation: md-snackbar-in 240ms var(--md-sys-motion-easing-emphasized-decelerate);
+}
+
+@keyframes md-snackbar-in {
+  from { opacity: 0; transform: translateY(12px) scale(0.96); }
+  to { opacity: 1; transform: translateY(0) scale(1); }
+}
+
+/* ==========================================================================
+   9. M3 Keyboard Hint Pill
+   ========================================================================== */
+.md-kbd {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 22px;
+  height: 22px;
+  padding: 0 6px;
+  border-radius: var(--md-sys-shape-corner-extra-small);
+  background-color: var(--md-sys-color-surface-container-lowest);
+  border: 1px solid var(--md-sys-color-outline-variant);
+  font-family: var(--md-ref-typeface-mono);
+  font-size: 0.6875rem;
+  font-weight: 500;
+  color: var(--md-sys-color-on-surface-variant);
+}
