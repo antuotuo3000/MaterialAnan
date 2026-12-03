@@ -81,6 +81,7 @@
   var ARROW_NE = '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><line x1="7" y1="17" x2="17" y2="7"/><polyline points="7 7 17 7 17 17"/></svg>';
   var SEARCH_SVG = '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>';
   var MENU_SVG = '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><line x1="4" y1="7" x2="20" y2="7"/><line x1="4" y1="12" x2="20" y2="12"/><line x1="4" y1="17" x2="20" y2="17"/></svg>';
+  var SIDEBAR_SVG = '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="16" rx="2.5"/><line x1="9" y1="4" x2="9" y2="20"/><line x1="13" y1="9" x2="17" y2="9"/><line x1="13" y1="13" x2="17" y2="13"/></svg>';
 
   var curFile = path.split('/').pop() || 'index.html';
   var activeHome = (curFile === '' || curFile === 'index.html') ? ' is-active' : '';
@@ -88,7 +89,7 @@
   var activeCompany = (curFile === 'google-executives.html') ? ' is-active' : '';
 
   var sidebarBtnHtml = isReport
-    ? '<button type="button" id="sidebarToggleBtn" class="mui-icon-btn" aria-label="切换目录侧边栏" title="展开/收起章节目录">' + MENU_SVG + '</button>'
+    ? '<button type="button" id="sidebarToggleBtn" class="mui-icon-btn" aria-label="切换研报目录侧边栏" title="展开/收起研报目录">' + SIDEBAR_SVG + '</button>'
     : '';
 
   var searchHtml = '<button type="button" class="sh-search-pill" id="sh-open-search">' +
@@ -544,23 +545,50 @@
     var sideToggleBtn = document.getElementById('sidebarToggleBtn');
     if (sideToggleBtn) {
       var isTemplateB = !!(document.getElementById('btnToggleSidebar') || document.getElementById('sidebarToggle'));
-      var bd = document.getElementById('portalDetailBackdrop') || document.getElementById('drawerBackdrop');
-      if (!bd) {
-        bd = document.createElement('div');
-        bd.id = 'portalDetailBackdrop';
-        document.body.appendChild(bd);
+      var pBd = document.getElementById('portalDetailBackdrop');
+      var dBd = document.getElementById('drawerBackdrop');
+      if (!pBd && !dBd) {
+        pBd = document.createElement('div');
+        pBd.id = 'portalDetailBackdrop';
+        document.body.appendChild(pBd);
       }
-      bd.addEventListener('click', function () {
+      function isReportSidebarOpen() {
+        var sbEl = document.getElementById('muiSidebar');
+        return document.body.classList.contains('portal-detail-drawer') ||
+          document.body.classList.contains('drawer-open') ||
+          !!(sbEl && sbEl.classList.contains('open'));
+      }
+      function closeReportSidebar() {
         document.body.classList.remove('portal-detail-drawer');
+        document.body.classList.remove('drawer-open');
         var sb = document.getElementById('muiSidebar');
         if (sb) sb.classList.remove('open');
-      });
+        var db = document.getElementById('drawerBackdrop');
+        if (db) { db.classList.remove('open'); db.classList.remove('show'); }
+        sideToggleBtn.setAttribute('aria-expanded', 'false');
+      }
+      if (pBd) pBd.addEventListener('click', closeReportSidebar);
+      if (dBd) dBd.addEventListener('click', closeReportSidebar);
+      var sbRoot = document.getElementById('muiSidebar');
+      if (sbRoot) {
+        sbRoot.addEventListener('click', function (ev) {
+          if (window.innerWidth <= 1023 && ev.target && ev.target.closest('.mui-nav-link')) {
+            closeReportSidebar();
+          }
+        });
+      }
       sideToggleBtn.addEventListener('click', function () {
         var beforeAttr = document.documentElement.getAttribute('data-sidebar-collapsed');
         var beforeBody = document.body.classList.contains('sidebar-collapsed');
+        var beforeOpen = isReportSidebarOpen();
         if (isTemplateB) {
           if (window.innerWidth <= 1023) {
-            document.body.classList.toggle('portal-detail-drawer');
+            if (beforeOpen) {
+              closeReportSidebar();
+            } else {
+              document.body.classList.add('portal-detail-drawer');
+              sideToggleBtn.setAttribute('aria-expanded', 'true');
+            }
           } else {
             var c = beforeAttr === '1';
             if (c) { document.documentElement.removeAttribute('data-sidebar-collapsed'); document.body.classList.remove('sidebar-collapsed'); }
@@ -578,6 +606,18 @@
               if (c) { document.documentElement.removeAttribute('data-sidebar-collapsed'); document.body.classList.remove('sidebar-collapsed'); }
               else { document.documentElement.setAttribute('data-sidebar-collapsed', '1'); document.body.classList.add('sidebar-collapsed'); }
               setTimeout(syncReportWidth, 40);
+            }
+          }, 0);
+        } else {
+          setTimeout(function () {
+            var afterOpen = isReportSidebarOpen();
+            if (afterOpen === beforeOpen) {
+              if (beforeOpen) {
+                closeReportSidebar();
+              } else {
+                document.body.classList.add('portal-detail-drawer');
+                sideToggleBtn.setAttribute('aria-expanded', 'true');
+              }
             }
           }, 0);
         }
@@ -614,7 +654,17 @@
     fsScrim.addEventListener('click', function () { setMenu(false); });
 
     document.addEventListener('keydown', function (e) {
-      if (e.key === 'Escape') { setMenu(false); setSearch(false); document.body.classList.remove('portal-detail-drawer'); }
+      if (e.key === 'Escape') {
+        setMenu(false);
+        setSearch(false);
+        document.body.classList.remove('portal-detail-drawer');
+        document.body.classList.remove('drawer-open');
+        var sb = document.getElementById('muiSidebar');
+        if (sb) sb.classList.remove('open');
+        var db = document.getElementById('drawerBackdrop');
+        if (db) { db.classList.remove('open'); db.classList.remove('show'); }
+        if (sideToggleBtn) sideToggleBtn.setAttribute('aria-expanded', 'false');
+      }
       if ((e.key === '/' || ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === 'k')) &&
           !/INPUT|TEXTAREA|SELECT/.test((document.activeElement && document.activeElement.tagName) || '')) {
         e.preventDefault();
@@ -1089,7 +1139,7 @@
           applyThemeState(desiredTheme, false);
         }
       }
-      var targetLang = (desiredLang === 'en' || desiredLang === 'zh') ? desiredLang : (isReport ? 'zh' : '');
+      var targetLang = (desiredLang === 'en' || desiredLang === 'zh') ? desiredLang : '';
       if (targetLang === 'en' || targetLang === 'zh') {
         var curLang = isEn() ? 'en' : 'zh';
         var enB = document.getElementById('langEnBtn');
@@ -1098,7 +1148,14 @@
           (targetLang === 'en' && enB && !enB.classList.contains('active')) ||
           (targetLang === 'zh' && zhB && !zhB.classList.contains('active'))
         );
-        if (curLang !== targetLang || btnMismatch || (isReport && (forceReportSync || !initialLangApplied))) {
+        var h1El = isReport ? document.querySelector('h1') : null;
+        var h1Txt = h1El ? (h1El.textContent || '') : '';
+        var h1HasCjk = /[\u4e00-\u9fff]/.test(h1Txt);
+        var contentMismatch = isReport && h1Txt.length > 0 && (
+          (targetLang === 'en' && h1HasCjk) ||
+          (targetLang === 'zh' && !h1HasCjk)
+        );
+        if (curLang !== targetLang || btnMismatch || contentMismatch || (isReport && targetLang === 'en' && (forceReportSync || !initialLangApplied))) {
           initialLangApplied = true;
           applyLangState(targetLang, false);
         }
