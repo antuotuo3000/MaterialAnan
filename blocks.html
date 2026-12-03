@@ -68,13 +68,15 @@
 
       const I18N = {
         zh: {
+          pageTitle: '研报与研究模块库 · MaterialAnan (Material Design 3)',
           eyebrow: 'Research Library · Material Design 3',
           heroTitle: '深度商业研究模块<br/>公司与名人研报库',
           heroSub: '收录全部已上传的交互式深度研报：按六大研究维度与公司 / 投资大师分类浏览，点击卡片直达完整档案。'
         },
         en: {
+          pageTitle: 'Research Library · MaterialAnan (Material Design 3)',
           eyebrow: 'Research Library · Material Design 3',
-          heroTitle: 'Deep research modules<br/>by company &amp; investor',
+          heroTitle: 'Deep research modules <br/>by company &amp; investor',
           heroSub: 'Browse all uploaded interactive monographs by research dimension or company / investor archive.'
         }
       };
@@ -93,6 +95,12 @@
 
       const CHECK_SVG = '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg>';
       const ARROW_SVG = '<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="7" y1="17" x2="17" y2="7"/><polyline points="7 7 17 7 17 17"/></svg>';
+
+      function formatEntitySub(sub, isEn) {
+        if (!sub) return '';
+        if (isEn) return sub.replace('人物传记', 'Biography');
+        return sub;
+      }
 
       function renderTile(opts) {
         return `
@@ -150,11 +158,11 @@
           const added = rs.filter(r => r.isNew).length;
           return renderTile({
             title: isEn ? en.en : en.zh,
-            sub: en.sub || en.id,
+            sub: formatEntitySub(en.sub || en.id, isEn),
             ticker: en.ticker || en.id.toUpperCase(),
             newBadge: added > 0 ? `<span class="md-badge md-badge-success">${isEn ? `+${added} New` : `+${added} 新增`}</span>` : '',
             count: isEn ? `${rs.length} ${rs.length === 1 ? 'Report' : 'Reports'}` : `${rs.length} 份研报`,
-            href: `./google-executives.html?company=${encodeURIComponent(en.id)}&theme=${encodeURIComponent(state.theme)}&lang=${encodeURIComponent(state.lang)}`
+            href: `./google-executives.html?company=${encodeURIComponent(en.id)}`
           });
         }).join('');
 
@@ -255,6 +263,7 @@
         document.documentElement.setAttribute('data-radius', state.radius);
         safeSet('anan_lang', state.lang);
         safeSet('anan_theme', state.theme);
+        document.title = dict.pageTitle;
 
         document.querySelectorAll('[data-i18n]').forEach(el => {
           const k = el.dataset.i18n;
